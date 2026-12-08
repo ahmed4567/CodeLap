@@ -1,4 +1,25 @@
 {
-  "Common": { "appName": "CodeLap", "language": "Language" },
-  "Home": { "title": "Learn new skills, your way", "cta": "Explore Courses" }
+  "Common": { "appName": "CodeLap", "language": "Language", "switchLanguage": "Switch language" },
+  "Nav": {
+    "main": "Main navigation",
+    "menu": "Menu",
+    "openMenu": "Open menu",
+    "home": "Home",
+    "courses": "Explore Courses",
+    "categories": "Categories",
+    "pricing": "Pricing",
+    "about": "About Us",
+    "login": "Log in",
+    "signUp": "Sign up"
+  },
+  "Footer": {
+    "tagline": "Learn practical skills at your own pace.",
+    "links": "Footer links",
+    "about": "About",
+    "contact": "Contact",
+    "faq": "FAQ",
+    "terms": "Terms and Conditions",
+    "privacy": "Privacy Policy",
+    "rights": "All rights reserved."
+  }
 }
