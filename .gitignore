@@ -12,7 +12,6 @@
 .env
 .env.local
 .env*.local
-src/generated
 playwright-report
 test-results
 # testing
@@ -21,6 +20,8 @@ test-results
 # next.js
 /.next/
 /out/
+
+.history
 
 # production
 /build
