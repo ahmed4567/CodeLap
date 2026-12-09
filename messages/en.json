@@ -1,5 +1,6 @@
 {
   "Common": { "appName": "CodeLap", "language": "Language", "switchLanguage": "Switch language" },
+  "Home": { "title": "Learn new skills, your way", "cta": "Explore Courses" },
   "Nav": {
     "main": "Main navigation",
     "menu": "Menu",
@@ -10,6 +11,7 @@
     "pricing": "Pricing",
     "about": "About Us",
     "login": "Log in",
+
     "signUp": "Sign up"
   },
   "Footer": {

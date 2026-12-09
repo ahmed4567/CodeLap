@@ -3,8 +3,10 @@
 import { Menu } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+
 import { mainNav } from "@/config/nav";
 import { Link } from "@/i18n/navigation";
 
@@ -15,33 +17,44 @@ export function MobileNav() {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" className="md:hidden" aria-label={t("openMenu")}>
-          <Menu aria-hidden className="size-5" />
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={t("openMenu")}
+          className="rounded-full text-[#15123f]"
+        >
+          <Menu className="size-6" />
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" className="w-72">
+
+      <SheetContent side="right" className="w-[300px] bg-[#faf8ef]">
         <SheetHeader>
-          <SheetTitle>{t("menu")}</SheetTitle>
+          <SheetTitle className="text-xl font-extrabold text-[#15123f]">
+            Edura<span className="text-orange-500">.</span>
+          </SheetTitle>
         </SheetHeader>
-        <nav className="flex flex-col gap-1 px-4">
+
+        <nav className="mt-8 flex flex-col gap-2 px-4">
           {mainNav.map((item) => (
             <Link
               key={item.key}
               href={item.href}
               onClick={() => setOpen(false)}
-              className="hover:bg-accent rounded-md px-3 py-2 text-sm font-medium"
+              className="rounded-lg px-3 py-3 text-sm font-medium text-gray-800 transition-colors hover:bg-white hover:text-[#2925df]"
             >
               {t(item.key)}
             </Link>
           ))}
         </nav>
-        <div className="mt-4 flex flex-col gap-2 px-4">
-          <Button asChild variant="outline">
+
+        <div className="mt-8 flex flex-col gap-3 px-4">
+          <Button asChild variant="outline" className="rounded-full">
             <Link href="/login" onClick={() => setOpen(false)}>
               {t("login")}
             </Link>
           </Button>
-          <Button asChild>
+
+          <Button asChild className="rounded-full bg-[#2925df] hover:bg-[#1714bd]">
             <Link href="/register" onClick={() => setOpen(false)}>
               {t("signUp")}
             </Link>
