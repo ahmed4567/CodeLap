@@ -1,36 +1,67 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CodeLap
 
-## Getting Started
+CodeLap is a bilingual (English / العربية) online learning platform that lets 15–35 year-old learners explore courses, learn at their own pace, take quizzes, and earn verifiable certificates. Built on Next.js 16 (App Router) with Supabase PostgreSQL and Auth.js v5.
 
-First, run the development server:
+## Tech stack
+
+| Area | Choice |
+| --- | --- |
+| Framework | Next.js 16 (App Router) · React 19 · TypeScript (strict) |
+| Styling | Tailwind CSS 4 · shadcn/ui |
+| i18n | next-intl (`en` / `ar`, RTL-aware) |
+| Database | PostgreSQL (Supabase) · Prisma 7 (driver adapters) · RLS |
+| Auth | Auth.js v5 (credentials + bcrypt, JWT sessions) |
+| Validation | zod at every boundary · react-hook-form |
+| Email | nodemailer (SMTP) |
+| Rate limiting | Upstash Redis (optional; no-op when unconfigured) |
+| Tests | Vitest + React Testing Library · Playwright (E2E) |
+
+Full details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/DATABASE_SCHEMA.md](docs/DATABASE_SCHEMA.md).
+
+## Getting started
+
+Prerequisites: Node.js >= 20.9 and a Supabase project (or any PostgreSQL instance).
 
 ```bash
+npm ci
+
+# Configure environment
+cp .env.example .env
+# Fill: DATABASE_URL, DIRECT_URL (Supabase), AUTH_SECRET (openssl rand -base64 32)
+
+# Apply migrations, then seed the admin + demo student
+npx prisma migrate deploy
+npm run db:seed
+
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. Default seed credentials (from `.env`):
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- Admin: `admin@codelap.local` / `ChangeMe123!`
+- Student: `student@codelap.local` / `Learn456!`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Scripts
 
-## Learn More
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Development server |
+| `npm run build` / `npm start` | Production build / serve |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run lint` | ESLint |
+| `npm test` | Vitest unit tests |
+| `npm run db:seed` | Seed admin + demo student (idempotent) |
+| `npm run format` | Prettier |
 
-To learn more about Next.js, take a look at the following resources:
+## Project documentation
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+All project documents live in [`docs/`](docs):
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- [TASK_TRACKER.md](docs/TASK_TRACKER.md) — live task status (source of truth)
+- [DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md) — phased delivery plan
+- [ARCHITECTURE.md](docs/ARCHITECTURE.md) — system and security architecture
+- [DATABASE_SCHEMA.md](docs/DATABASE_SCHEMA.md) — data model and integrity rules
 
-## Deploy on Vercel
+## Contributing
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Feature work lands via short-lived branches + pull requests (see the PR template). Documentation updates may go to `main` directly. CI runs typecheck, lint, and unit tests on every PR.
