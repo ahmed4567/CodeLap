@@ -4,13 +4,19 @@ import { Menu } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
+import { signOutAction } from "@/actions/auth";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
 import { mainNav } from "@/config/nav";
 import { Link } from "@/i18n/navigation";
 
-export function MobileNav() {
+interface MobileNavProps {
+  isAuthenticated: boolean;
+  userName: string | null;
+}
+
+export function MobileNav({ isAuthenticated, userName }: MobileNavProps) {
   const t = useTranslations("Nav");
   const [open, setOpen] = useState(false);
 
@@ -48,17 +54,38 @@ export function MobileNav() {
         </nav>
 
         <div className="mt-8 flex flex-col gap-3 px-4">
-          <Button asChild variant="outline" className="rounded-full">
-            <Link href="/login" onClick={() => setOpen(false)}>
-              {t("login")}
-            </Link>
-          </Button>
+          {isAuthenticated ? (
+            <>
+              {userName && (
+                <p className="px-3 text-sm font-medium text-gray-800">
+                  {userName}
+                </p>
+              )}
+              <form action={signOutAction}>
+                <Button
+                  type="submit"
+                  variant="outline"
+                  className="w-full rounded-full"
+                >
+                  {t("signOut")}
+                </Button>
+              </form>
+            </>
+          ) : (
+            <>
+              <Button asChild variant="outline" className="rounded-full">
+                <Link href="/login" onClick={() => setOpen(false)}>
+                  {t("login")}
+                </Link>
+              </Button>
 
-          <Button asChild className="rounded-full bg-[#2925df] hover:bg-[#1714bd]">
-            <Link href="/register" onClick={() => setOpen(false)}>
-              {t("signUp")}
-            </Link>
-          </Button>
+              <Button asChild className="rounded-full bg-[#2925df] hover:bg-[#1714bd]">
+                <Link href="/register" onClick={() => setOpen(false)}>
+                  {t("signUp")}
+                </Link>
+              </Button>
+            </>
+          )}
         </div>
       </SheetContent>
     </Sheet>

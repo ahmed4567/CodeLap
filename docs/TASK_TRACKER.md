@@ -7,110 +7,110 @@
 
 ## Status legend
 
-| Status | Meaning |
-|---|---|
-| NOT_STARTED | Not begun |
-| IN_PROGRESS | Actively being implemented |
-| BLOCKED | Waiting on a decision, dependency, or environment access |
-| IN_REVIEW | Implemented, awaiting verification / merge |
-| COMPLETED | Acceptance criteria met and verified |
+| Status      | Meaning                                                  |
+| ----------- | -------------------------------------------------------- |
+| NOT_STARTED | Not begun                                                |
+| IN_PROGRESS | Actively being implemented                               |
+| BLOCKED     | Waiting on a decision, dependency, or environment access |
+| IN_REVIEW   | Implemented, awaiting verification / merge               |
+| COMPLETED   | Acceptance criteria met and verified                     |
 
 Priorities: **P0** = MVP critical path · **P1** = required for MVP · **P2** = quality work, deferrable within the phase.
 
 ## Phase snapshot
 
-| Phase | Scope | Status | Done / Total |
-|---|---|---|---|
-| 1 | Foundation & Authentication | IN_PROGRESS | 6 / 15 |
-| 2 | Course Discovery | NOT_STARTED | 0 / 6 |
-| 3 | Learning Management | NOT_STARTED | 0 / 5 |
-| 4 | Assessments & Certificates | NOT_STARTED | 0 / 4 |
-| 5 | Monetization | NOT_STARTED | 0 / 5 |
-| 6 | Administration | NOT_STARTED | 0 / 5 |
-| 7 | Launch Preparation | NOT_STARTED | 0 / 5 |
-| 8 | Future Expansion | DEFERRED | — |
+| Phase | Scope                       | Status      | Done / Total |
+| ----- | --------------------------- | ----------- | ------------ |
+| 1     | Foundation & Authentication | IN_PROGRESS | 6 / 15       |
+| 2     | Course Discovery            | NOT_STARTED | 0 / 6        |
+| 3     | Learning Management         | NOT_STARTED | 0 / 5        |
+| 4     | Assessments & Certificates  | NOT_STARTED | 0 / 4        |
+| 5     | Monetization                | NOT_STARTED | 0 / 5        |
+| 6     | Administration              | NOT_STARTED | 0 / 5        |
+| 7     | Launch Preparation          | NOT_STARTED | 0 / 5        |
+| 8     | Future Expansion            | DEFERRED    | —            |
 
 ---
 
 ## Phase 1 — Foundation & Authentication
 
-| ID | Task | Pri | Depends | Status | Acceptance criteria |
-|---|---|---|---|---|---|
-| P1-01 | Project setup & tooling: Next.js, TS strict, Tailwind, shadcn/ui, ESLint/Prettier, Husky + lint-staged, Vitest/RTL/Playwright configs | P0 | — | COMPLETED | Project scaffolds and tooling present (verified by audit 2026-12-26; runtime smoke pending CI in P1-14) |
-| P1-02 | i18n routing en/ar: next-intl via `src/proxy.ts`, `messages/{en,ar}.json`, `/api` excluded | P0 | P1-01 | COMPLETED | `/[locale]` routes resolve; locale switcher works; API routes bypass locale matcher |
-| P1-03 | Design system baseline: shadcn/ui primitives + `globals.css` | P0 | P1-01 | COMPLETED | 8 primitives available; extended per module as needed |
-| P1-04 | Public layout: site header, footer, mobile nav, locale switcher | P0 | P1-02, P1-03 | COMPLETED | Responsive on mobile/tablet/desktop; nav driven by `src/config/nav.ts` |
-| P1-05 | Homepage v1: hero, value sections, footer links | P0 | P1-04 | COMPLETED | Landing renders with translated copy; all links valid |
-| P1-06 | DB: auth & user models + RLS (User, UserProfile, Account, Session, VerificationToken; `init_auth` + `enable_rls` migrations on Supabase) | P0 | P1-01 | COMPLETED | Migrations applied; RLS enabled; enums for role/status/locale |
-| P1-07 | NextAuth v5 wiring: `src/lib/auth.ts` (Prisma adapter, credentials provider, bcrypt verify, JWT strategy) + `/api/auth/[...nextauth]` route | P0 | P1-06 | IN_PROGRESS | Login/logout round-trip works; session persists; role carried in JWT |
-| P1-08 | Login page: client form (react-hook-form + zod), error states, i18n, rate-limited | P0 | P1-07 | IN_PROGRESS | Valid credentials sign in; invalid credentials show error; works in en + ar |
-| P1-09 | Registration page + server action: unique email check, bcrypt hash, profile + terms consent, auto sign-in | P0 | P1-07 | IN_PROGRESS | Password stored only as hash; duplicate email rejected server-side; user + profile created atomically |
-| P1-10 | Password reset flow: request page, hashed one-time token with expiry, reset page, email via nodemailer | P1 | P1-07 | IN_PROGRESS | Token single-use and expiring; email delivered when SMTP configured; reset updates hash |
-| P1-11 | RBAC helpers (`src/lib/rbac.ts`): `requireAuth` / `requireRole`, server-side guards for protected layouts and actions | P0 | P1-07 | IN_PROGRESS | Protected operations reject unauthenticated and unauthorized users on the server |
-| P1-12 | Core lib: `errors.ts`, `logger.ts`, `rate-limit.ts` | P1 | P1-01 | IN_PROGRESS | Central typed errors; structured logging; auth actions rate-limited |
-| P1-13 | Seed script `prisma/seed.ts`: admin + demo student (idempotent, tsx) | P1 | P1-06 | IN_PROGRESS | `npm run db:seed` creates/refreshes the two users without duplicates |
-| P1-14 | CI workflow + PR template: typecheck, lint, unit tests on PRs | P1 | P1-01 | IN_PROGRESS | GitHub Actions runs on pull requests and fails on errors |
-| P1-15 | Phase 1 acceptance review: verify all P1 criteria including runtime | P0 | P1-07..P1-14 | NOT_STARTED | Checklist walk-through with owner sign-off |
+| ID    | Task                                                                                                                                        | Pri | Depends      | Status      | Acceptance criteria                                                                                     |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------- | --- | ------------ | ----------- | ------------------------------------------------------------------------------------------------------- |
+| P1-01 | Project setup & tooling: Next.js, TS strict, Tailwind, shadcn/ui, ESLint/Prettier, Husky + lint-staged, Vitest/RTL/Playwright configs       | P0  | —            | COMPLETED   | Project scaffolds and tooling present (verified by audit 2026-12-26; runtime smoke pending CI in P1-14) |
+| P1-02 | i18n routing en/ar: next-intl via `src/proxy.ts`, `messages/{en,ar}.json`, `/api` excluded                                                  | P0  | P1-01        | COMPLETED   | `/[locale]` routes resolve; locale switcher works; API routes bypass locale matcher                     |
+| P1-03 | Design system baseline: shadcn/ui primitives + `globals.css`                                                                                | P0  | P1-01        | COMPLETED   | 8 primitives available; extended per module as needed                                                   |
+| P1-04 | Public layout: site header, footer, mobile nav, locale switcher                                                                             | P0  | P1-02, P1-03 | COMPLETED   | Responsive on mobile/tablet/desktop; nav driven by `src/config/nav.ts`                                  |
+| P1-05 | Homepage v1: hero, value sections, footer links                                                                                             | P0  | P1-04        | COMPLETED   | Landing renders with translated copy; all links valid                                                   |
+| P1-06 | DB: auth & user models + RLS (User, UserProfile, Account, Session, VerificationToken; `init_auth` + `enable_rls` migrations on Supabase)    | P0  | P1-01        | COMPLETED   | Migrations applied; RLS enabled; enums for role/status/locale                                           |
+| P1-07 | NextAuth v5 wiring: `src/lib/auth.ts` (Prisma adapter, credentials provider, bcrypt verify, JWT strategy) + `/api/auth/[...nextauth]` route | P0  | P1-06        | IN_REVIEW   | Login/logout round-trip works; session persists; role carried in JWT                                    |
+| P1-08 | Login page: client form (react-hook-form + zod), error states, i18n, rate-limited                                                           | P0  | P1-07        | IN_REVIEW   | Valid credentials sign in; invalid credentials show error; works in en + ar                             |
+| P1-09 | Registration page + server action: unique email check, bcrypt hash, profile + terms consent, auto sign-in                                   | P0  | P1-07        | IN_REVIEW   | Password stored only as hash; duplicate email rejected server-side; user + profile created atomically   |
+| P1-10 | Password reset flow: request page, hashed one-time token with expiry, reset page, email via nodemailer                                      | P1  | P1-07        | IN_REVIEW   | Token single-use and expiring; email delivered when SMTP configured; reset updates hash                 |
+| P1-11 | RBAC helpers (`src/lib/rbac.ts`): `requireAuth` / `requireRole`, server-side guards for protected layouts and actions                       | P0  | P1-07        | IN_REVIEW   | Protected operations reject unauthenticated and unauthorized users on the server                        |
+| P1-12 | Core lib: `errors.ts`, `logger.ts`, `rate-limit.ts`                                                                                         | P1  | P1-01        | IN_REVIEW   | Central typed errors; structured logging; auth actions rate-limited                                     |
+| P1-13 | Seed script `prisma/seed.ts`: admin + demo student (idempotent, tsx)                                                                        | P1  | P1-06        | IN_REVIEW   | `npm run db:seed` creates/refreshes the two users without duplicates                                    |
+| P1-14 | CI workflow + PR template: typecheck, lint, unit tests on PRs                                                                               | P1  | P1-01        | IN_REVIEW   | GitHub Actions runs on pull requests and fails on errors                                                |
+| P1-15 | Phase 1 acceptance review: verify all P1 criteria including runtime                                                                         | P0  | P1-07..P1-14 | NOT_STARTED | Checklist walk-through with owner sign-off                                                              |
 
 ## Phase 2 — Course Discovery
 
-| ID | Task | Pri | Depends | Status | Acceptance criteria |
-|---|---|---|---|---|---|
-| P2-01 | Course-domain DB models: Category, Course, CourseSection, Lesson, LessonResource + migration | P0 | P1-06 | NOT_STARTED | Normalized per DATABASE_SCHEMA.md; FKs, unique constraints, indexes |
-| P2-02 | Catalog page: server-rendered listing + pagination | P0 | P2-01 | NOT_STARTED | Guests browse published courses; paginated; cached public content |
-| P2-03 | Catalog search + filters (category, level, duration, rating, price, language) + sorting (popular, rating, newest, recommended, price) | P0 | P2-02 | NOT_STARTED | Search by title/keyword/instructor/category; filters combine; all sort orders work |
-| P2-04 | Course details page: curriculum preview, objectives, prerequisites, pricing, reviews summary | P0 | P2-01 | NOT_STARTED | Guests see details + preview lessons only; protected lessons not exposed |
-| P2-05 | Enrollment server action + access validation (free courses first; server-side only) | P0 | P2-01, P1-11 | NOT_STARTED | One enrollment per student per course; unauthenticated requests rejected |
-| P2-06 | Demo content seed: categories + courses with sections/lessons | P1 | P2-01 | NOT_STARTED | Seed yields a browsable catalog for dev/demo |
+| ID    | Task                                                                                                                                  | Pri | Depends      | Status      | Acceptance criteria                                                                |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------- | --- | ------------ | ----------- | ---------------------------------------------------------------------------------- |
+| P2-01 | Course-domain DB models: Category, Course, CourseSection, Lesson, LessonResource + migration                                          | P0  | P1-06        | NOT_STARTED | Normalized per DATABASE_SCHEMA.md; FKs, unique constraints, indexes                |
+| P2-02 | Catalog page: server-rendered listing + pagination                                                                                    | P0  | P2-01        | NOT_STARTED | Guests browse published courses; paginated; cached public content                  |
+| P2-03 | Catalog search + filters (category, level, duration, rating, price, language) + sorting (popular, rating, newest, recommended, price) | P0  | P2-02        | NOT_STARTED | Search by title/keyword/instructor/category; filters combine; all sort orders work |
+| P2-04 | Course details page: curriculum preview, objectives, prerequisites, pricing, reviews summary                                          | P0  | P2-01        | NOT_STARTED | Guests see details + preview lessons only; protected lessons not exposed           |
+| P2-05 | Enrollment server action + access validation (free courses first; server-side only)                                                   | P0  | P2-01, P1-11 | NOT_STARTED | One enrollment per student per course; unauthenticated requests rejected           |
+| P2-06 | Demo content seed: categories + courses with sections/lessons                                                                         | P1  | P2-01        | NOT_STARTED | Seed yields a browsable catalog for dev/demo                                       |
 
 ## Phase 3 — Learning Management
 
-| ID | Task | Pri | Depends | Status | Acceptance criteria |
-|---|---|---|---|---|---|
-| P3-01 | Student dashboard shell: protected `(student)` layout, stats cards, continue-learning | P0 | P1-11, P2-05 | NOT_STARTED | Guests redirected; enrolled/in-progress/completed counts shown |
-| P3-02 | Course player: video/text lessons, resources, prev/next navigation, sidebar curriculum | P0 | P3-01 | NOT_STARTED | Authorized students only; mobile-optimized; minimal distraction layout |
-| P3-03 | Progress tracking: lesson completion rules, video resume position, cross-device sync | P0 | P3-02 | NOT_STARTED | Progress persisted server-side; resume works across sessions |
-| P3-04 | Bookmarks & notes: per-lesson bookmarks, timestamps, notes | P1 | P3-02 | NOT_STARTED | Private to the owning student |
-| P3-05 | My Courses tabs (all / in progress / completed / saved) + wishlist | P1 | P3-01 | NOT_STARTED | Saved courses persist; tabs filter correctly |
+| ID    | Task                                                                                   | Pri | Depends      | Status      | Acceptance criteria                                                    |
+| ----- | -------------------------------------------------------------------------------------- | --- | ------------ | ----------- | ---------------------------------------------------------------------- |
+| P3-01 | Student dashboard shell: protected `(student)` layout, stats cards, continue-learning  | P0  | P1-11, P2-05 | NOT_STARTED | Guests redirected; enrolled/in-progress/completed counts shown         |
+| P3-02 | Course player: video/text lessons, resources, prev/next navigation, sidebar curriculum | P0  | P3-01        | NOT_STARTED | Authorized students only; mobile-optimized; minimal distraction layout |
+| P3-03 | Progress tracking: lesson completion rules, video resume position, cross-device sync   | P0  | P3-02        | NOT_STARTED | Progress persisted server-side; resume works across sessions           |
+| P3-04 | Bookmarks & notes: per-lesson bookmarks, timestamps, notes                             | P1  | P3-02        | NOT_STARTED | Private to the owning student                                          |
+| P3-05 | My Courses tabs (all / in progress / completed / saved) + wishlist                     | P1  | P3-01        | NOT_STARTED | Saved courses persist; tabs filter correctly                           |
 
 ## Phase 4 — Assessments & Certificates
 
-| ID | Task | Pri | Depends | Status | Acceptance criteria |
-|---|---|---|---|---|---|
-| P4-01 | Quiz engine: MCQ, true/false, multi-select, short answer; config for pass score, time limit, attempts, randomization | P0 | P2-01 | NOT_STARTED | All 4 question types scored; config enforced server-side |
-| P4-02 | Quiz attempts + results UI: score, pass/fail, explanations, retry rules | P0 | P4-01 | NOT_STARTED | Attempts limited per config; results persisted with answers |
-| P4-03 | Course completion rules engine: mandatory lessons, required quizzes, minimum score | P0 | P4-02, P3-03 | NOT_STARTED | Completion evaluated server-side only |
-| P4-04 | Certificates: eligibility validation, unique ID, PDF with QR, verification URL + page | P0 | P4-03 | NOT_STARTED | Issued only after completion; IDs unique; verification page resolves |
+| ID    | Task                                                                                                                 | Pri | Depends      | Status      | Acceptance criteria                                                  |
+| ----- | -------------------------------------------------------------------------------------------------------------------- | --- | ------------ | ----------- | -------------------------------------------------------------------- |
+| P4-01 | Quiz engine: MCQ, true/false, multi-select, short answer; config for pass score, time limit, attempts, randomization | P0  | P2-01        | NOT_STARTED | All 4 question types scored; config enforced server-side             |
+| P4-02 | Quiz attempts + results UI: score, pass/fail, explanations, retry rules                                              | P0  | P4-01        | NOT_STARTED | Attempts limited per config; results persisted with answers          |
+| P4-03 | Course completion rules engine: mandatory lessons, required quizzes, minimum score                                   | P0  | P4-02, P3-03 | NOT_STARTED | Completion evaluated server-side only                                |
+| P4-04 | Certificates: eligibility validation, unique ID, PDF with QR, verification URL + page                                | P0  | P4-03        | NOT_STARTED | Issued only after completion; IDs unique; verification page resolves |
 
 ## Phase 5 — Monetization
 
-| ID | Task | Pri | Depends | Status | Acceptance criteria |
-|---|---|---|---|---|---|
-| P5-01 | Subscription plan models + pricing page (monthly/annual) | P0 | P2-01 | NOT_STARTED | Plans stored server-side; prices never trusted from client |
-| P5-02 | Payment gateway integration (provider decision D-01 required) | P0 | — | BLOCKED | Provider supports target market currencies + recurring billing |
-| P5-03 | Checkout + webhooks + transactional fulfillment (DB transactions) | P0 | P5-02 | NOT_STARTED | Webhook signatures verified; access granted only after confirmed payment |
-| P5-04 | Subscription management: upgrade/downgrade/cancel, billing history, invoices | P1 | P5-03 | NOT_STARTED | Status changes reflect in access rights |
-| P5-05 | Paid content access validation (premium + subscription), server-side | P0 | P5-03, P2-05 | NOT_STARTED | Purchase/subscription checks enforced on every protected request |
+| ID    | Task                                                                         | Pri | Depends      | Status      | Acceptance criteria                                                      |
+| ----- | ---------------------------------------------------------------------------- | --- | ------------ | ----------- | ------------------------------------------------------------------------ |
+| P5-01 | Subscription plan models + pricing page (monthly/annual)                     | P0  | P2-01        | NOT_STARTED | Plans stored server-side; prices never trusted from client               |
+| P5-02 | Payment gateway integration (provider decision D-01 required)                | P0  | —            | BLOCKED     | Provider supports target market currencies + recurring billing           |
+| P5-03 | Checkout + webhooks + transactional fulfillment (DB transactions)            | P0  | P5-02        | NOT_STARTED | Webhook signatures verified; access granted only after confirmed payment |
+| P5-04 | Subscription management: upgrade/downgrade/cancel, billing history, invoices | P1  | P5-03        | NOT_STARTED | Status changes reflect in access rights                                  |
+| P5-05 | Paid content access validation (premium + subscription), server-side         | P0  | P5-03, P2-05 | NOT_STARTED | Purchase/subscription checks enforced on every protected request         |
 
 ## Phase 6 — Administration
 
-| ID | Task | Pri | Depends | Status | Acceptance criteria |
-|---|---|---|---|---|---|
-| P6-01 | Admin layout + overview: users, courses, enrollments, revenue stats | P0 | P1-11 | NOT_STARTED | ADMIN-only, enforced server-side |
-| P6-02 | User management: view/search/filter/edit/suspend/restore/roles | P0 | P6-01 | NOT_STARTED | RBAC enforced; no privilege escalation possible |
-| P6-03 | Course + category management: CRUD, publish/unpublish, pricing | P0 | P6-01, P2-01 | NOT_STARTED | Publication status controls catalog visibility |
-| P6-04 | Financial management: transactions, subscriptions, refunds, exports | P1 | P5-03 | NOT_STARTED | Refunds recorded; reports exportable |
-| P6-05 | Reviews moderation + notifications pipeline | P1 | P2-04 | NOT_STARTED | Moderation queue works; notifications fire on key events |
+| ID    | Task                                                                | Pri | Depends      | Status      | Acceptance criteria                                      |
+| ----- | ------------------------------------------------------------------- | --- | ------------ | ----------- | -------------------------------------------------------- |
+| P6-01 | Admin layout + overview: users, courses, enrollments, revenue stats | P0  | P1-11        | NOT_STARTED | ADMIN-only, enforced server-side                         |
+| P6-02 | User management: view/search/filter/edit/suspend/restore/roles      | P0  | P6-01        | NOT_STARTED | RBAC enforced; no privilege escalation possible          |
+| P6-03 | Course + category management: CRUD, publish/unpublish, pricing      | P0  | P6-01, P2-01 | NOT_STARTED | Publication status controls catalog visibility           |
+| P6-04 | Financial management: transactions, subscriptions, refunds, exports | P1  | P5-03        | NOT_STARTED | Refunds recorded; reports exportable                     |
+| P6-05 | Reviews moderation + notifications pipeline                         | P1  | P2-04        | NOT_STARTED | Moderation queue works; notifications fire on key events |
 
 ## Phase 7 — Launch Preparation
 
-| ID | Task | Pri | Depends | Status | Acceptance criteria |
-|---|---|---|---|---|---|
-| P7-01 | E2E tests for critical flows (Playwright: register/login/enroll/learn/quiz/certificate/payment) | P0 | Phases 1–4 | NOT_STARTED | Critical path green in CI |
-| P7-02 | Security review: authz matrix, rate limits, input validation, webhook verification, secrets | P0 | — | NOT_STARTED | Checklist passes; no high-severity findings |
-| P7-03 | Performance + SEO: images, caching, lazy loading, metadata, sitemap, structured data | P1 | — | NOT_STARTED | Core Web Vitals acceptable on key pages |
-| P7-04 | Production deployment: Vercel + Supabase prod, env vars, backups | P0 | — | NOT_STARTED | Production smoke test passes |
-| P7-05 | Monitoring + final documentation | P1 | — | NOT_STARTED | Error tracking + logs operational; docs current |
+| ID    | Task                                                                                            | Pri | Depends    | Status      | Acceptance criteria                             |
+| ----- | ----------------------------------------------------------------------------------------------- | --- | ---------- | ----------- | ----------------------------------------------- |
+| P7-01 | E2E tests for critical flows (Playwright: register/login/enroll/learn/quiz/certificate/payment) | P0  | Phases 1–4 | NOT_STARTED | Critical path green in CI                       |
+| P7-02 | Security review: authz matrix, rate limits, input validation, webhook verification, secrets     | P0  | —          | NOT_STARTED | Checklist passes; no high-severity findings     |
+| P7-03 | Performance + SEO: images, caching, lazy loading, metadata, sitemap, structured data            | P1  | —          | NOT_STARTED | Core Web Vitals acceptable on key pages         |
+| P7-04 | Production deployment: Vercel + Supabase prod, env vars, backups                                | P0  | —          | NOT_STARTED | Production smoke test passes                    |
+| P7-05 | Monitoring + final documentation                                                                | P1  | —          | NOT_STARTED | Error tracking + logs operational; docs current |
 
 ## Phase 8 — Future Expansion (DEFERRED)
 
@@ -120,13 +120,14 @@ Multi-instructor marketplace, instructor dashboards, AI tutor, personalized reco
 
 ## Decisions needed from owner
 
-| ID | Question | Raised | Impact |
-|---|---|---|---|
-| D-01 | Payment provider (must support target market currencies + recurring billing) | 2026-12-26 | Blocks P5-02 and beyond |
-| D-02 | Email delivery: SMTP credentials or provider choice for nodemailer | 2026-12-26 | P1-10 runtime email + later notifications |
-| D-03 | Video hosting: Mux vs Cloudflare Stream | 2026-12-26 | P3-02 player implementation detail |
-| D-04 | Confirm full MVP acceptance list (spec copy truncates at criterion 6) | 2026-12-26 | P7 sign-off checklist |
+| ID   | Question                                                                     | Raised     | Impact                                    |
+| ---- | ---------------------------------------------------------------------------- | ---------- | ----------------------------------------- |
+| D-01 | Payment provider (must support target market currencies + recurring billing) | 2026-12-26 | Blocks P5-02 and beyond                   |
+| D-02 | Email delivery: SMTP credentials or provider choice for nodemailer           | 2026-12-26 | P1-10 runtime email + later notifications |
+| D-03 | Video hosting: Mux vs Cloudflare Stream                                      | 2026-12-26 | P3-02 player implementation detail        |
+| D-04 | Confirm full MVP acceptance list (spec copy truncates at criterion 6)        | 2026-12-26 | P7 sign-off checklist                     |
 
 ## Tracker changelog
 
 - 2026-12-26 — Tracker created from APP_SPEC v1.0 and repository audit (commit `873365a`); P1-01..P1-06 recorded COMPLETED from audit evidence; P1-07..P1-14 set IN_PROGRESS as the active work stream.
+- 2026-12-26 — Phase 1 authentication implemented on branch `feat/phase1-auth` (PR #1) (NextAuth v5 wiring, login/register/forgot/reset pages, RBAC + guards, typed errors, structured logger, Upstash rate limiting, nodemailer reset emails, idempotent seed, PR template, README, 30 unit tests passing; `tsc --noEmit` clean, `eslint .` clean, `next build` succeeds, runtime against Supabase pending owner environment). P1-07..P1-14 set IN_REVIEW. Also restored the root `[locale]` layout that commit `873365a` had deleted (app could not render without it). Note: `.github/workflows/ci.yml` could not be pushed — the GitHub integration lacks workflow-file write permission; its content is included in the PR description for manual addition.

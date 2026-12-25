@@ -1,17 +1,24 @@
 import { getTranslations } from "next-intl/server";
+
+import { signOutAction } from "@/actions/auth";
 import { LocaleSwitcher } from "@/components/layout/locale-switcher";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { Button } from "@/components/ui/button";
 import { mainNav } from "@/config/nav";
 import { Link } from "@/i18n/navigation";
+import { getSessionUser } from "@/lib/guards";
 
 export async function SiteHeader() {
   const t = await getTranslations();
+  const user = await getSessionUser();
 
   return (
     <header className="bg-background/90 sticky top-0 z-40 border-b backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6">
-        <MobileNav />
+        <MobileNav
+          isAuthenticated={Boolean(user)}
+          userName={user?.name ?? null}
+        />
         <Link href="/" className="text-lg font-semibold tracking-tight">
           {t("Common.appName")}
         </Link>
@@ -30,12 +37,34 @@ export async function SiteHeader() {
 
         <div className="ms-auto flex items-center gap-2">
           <LocaleSwitcher />
-          <Button asChild variant="ghost" size="sm" className="hidden md:inline-flex">
-            <Link href="/login">{t("Nav.login")}</Link>
-          </Button>
-          <Button asChild size="sm" className="hidden md:inline-flex">
-            <Link href="/register">{t("Nav.signUp")}</Link>
-          </Button>
+          {user ? (
+            <>
+              {user.name && (
+                <span className="text-muted-foreground hidden max-w-40 truncate text-sm font-medium md:inline">
+                  {user.name}
+                </span>
+              )}
+              <form action={signOutAction}>
+                <Button
+                  type="submit"
+                  variant="ghost"
+                  size="sm"
+                  className="hidden md:inline-flex"
+                >
+                  {t("Nav.signOut")}
+                </Button>
+              </form>
+            </>
+          ) : (
+            <>
+              <Button asChild variant="ghost" size="sm" className="hidden md:inline-flex">
+                <Link href="/login">{t("Nav.login")}</Link>
+              </Button>
+              <Button asChild size="sm" className="hidden md:inline-flex">
+                <Link href="/register">{t("Nav.signUp")}</Link>
+              </Button>
+            </>
+          )}
         </div>
       </div>
     </header>
