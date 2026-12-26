@@ -15,6 +15,7 @@ export interface DashboardStats {
   learningHours: number;
   bookmarkCount: number;
   noteCount: number;
+  certificateCount: number;
 }
 
 export interface ContinueLearningItem {
@@ -26,7 +27,7 @@ export interface ContinueLearningItem {
   lastActivity: Date;
 }
 
-/** Dashboard overview stats (P3-01). */
+/** Dashboard overview stats (P3-01, P4-04). */
 export async function getDashboardStats(userId: string): Promise<DashboardStats> {
   const [enrollments, counts] = await Promise.all([
     db.enrollment.findMany({
@@ -36,6 +37,7 @@ export async function getDashboardStats(userId: string): Promise<DashboardStats>
     Promise.all([
       db.bookmark.count({ where: { userId } }),
       db.learningNote.count({ where: { userId } }),
+      db.certificate.count({ where: { userId } }),
     ]),
   ]);
 
@@ -58,6 +60,7 @@ export async function getDashboardStats(userId: string): Promise<DashboardStats>
     learningHours: Math.round(minutes / 60),
     bookmarkCount: counts[0],
     noteCount: counts[1],
+    certificateCount: counts[2],
   };
 }
 
