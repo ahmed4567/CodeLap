@@ -22,7 +22,7 @@ Priorities: **P0** = MVP critical path · **P1** = required for MVP · **P2** = 
 | Phase | Scope                       | Status      | Done / Total |
 | ----- | --------------------------- | ----------- | ------------ |
 | 1     | Foundation & Authentication | IN_PROGRESS | 13 / 15      |
-| 2     | Course Discovery            | NOT_STARTED | 0 / 6        |
+| 2     | Course Discovery            | IN_PROGRESS | 2 / 6        |
 | 3     | Learning Management         | NOT_STARTED | 0 / 5        |
 | 4     | Assessments & Certificates  | NOT_STARTED | 0 / 4        |
 | 5     | Monetization                | NOT_STARTED | 0 / 5        |
@@ -56,12 +56,12 @@ Priorities: **P0** = MVP critical path · **P1** = required for MVP · **P2** = 
 
 | ID    | Task                                                                                                                                  | Pri | Depends      | Status      | Acceptance criteria                                                                |
 | ----- | ------------------------------------------------------------------------------------------------------------------------------------- | --- | ------------ | ----------- | ---------------------------------------------------------------------------------- |
-| P2-01 | Course-domain DB models: Category, Course, CourseSection, Lesson, LessonResource + migration                                          | P0  | P1-06        | NOT_STARTED | Normalized per DATABASE_SCHEMA.md; FKs, unique constraints, indexes                |
+| P2-01 | Course-domain DB models: Category, Course, CourseSection, Lesson, LessonResource + migration                                          | P0  | P1-06        | COMPLETED  | Normalized per DATABASE_SCHEMA.md; FKs, unique constraints, indexes                |
 | P2-02 | Catalog page: server-rendered listing + pagination                                                                                    | P0  | P2-01        | NOT_STARTED | Guests browse published courses; paginated; cached public content                  |
 | P2-03 | Catalog search + filters (category, level, duration, rating, price, language) + sorting (popular, rating, newest, recommended, price) | P0  | P2-02        | NOT_STARTED | Search by title/keyword/instructor/category; filters combine; all sort orders work |
 | P2-04 | Course details page: curriculum preview, objectives, prerequisites, pricing, reviews summary                                          | P0  | P2-01        | NOT_STARTED | Guests see details + preview lessons only; protected lessons not exposed           |
 | P2-05 | Enrollment server action + access validation (free courses first; server-side only)                                                   | P0  | P2-01, P1-11 | NOT_STARTED | One enrollment per student per course; unauthenticated requests rejected           |
-| P2-06 | Demo content seed: categories + courses with sections/lessons                                                                         | P1  | P2-01        | NOT_STARTED | Seed yields a browsable catalog for dev/demo                                       |
+| P2-06 | Demo content seed: categories + courses with sections/lessons                                                                         | P1  | P2-01        | COMPLETED  | Seed yields a browsable catalog for dev/demo                                       |
 
 ## Phase 3 — Learning Management
 
@@ -110,7 +110,7 @@ Priorities: **P0** = MVP critical path · **P1** = required for MVP · **P2** = 
 | P7-02 | Security review: authz matrix, rate limits, input validation, webhook verification, secrets     | P0  | —          | NOT_STARTED | Checklist passes; no high-severity findings     |
 | P7-03 | Performance + SEO: images, caching, lazy loading, metadata, sitemap, structured data            | P1  | —          | NOT_STARTED | Core Web Vitals acceptable on key pages         |
 | P7-04 | Production deployment: Vercel + Supabase prod, env vars, backups                                | P0  | —          | NOT_STARTED | Production smoke test passes                    |
-| P7-05 | Monitoring + final documentation                                                                | P1  | —          | NOT_STARTED | Error tracking + logs operational; docs current |
+| P7-05 | Monitoring + final documentation                                                                                                | P1  | —          | NOT_STARTED | Error tracking + logs operational; docs current |
 
 ## Phase 8 — Future Expansion (DEFERRED)
 
@@ -132,3 +132,4 @@ Multi-instructor marketplace, instructor dashboards, AI tutor, personalized reco
 - 2026-12-26 — Tracker created from APP_SPEC v1.0 and repository audit (commit `873365a`); P1-01..P1-06 recorded COMPLETED from audit evidence; P1-07..P1-14 set IN_PROGRESS as the active work stream.
 - 2026-12-26 — Phase 1 authentication implemented on branch `feat/phase1-auth` (PR #1) (NextAuth v5 wiring, login/register/forgot/reset pages, RBAC + guards, typed errors, structured logger, Upstash rate limiting, nodemailer reset emails, idempotent seed, PR template, README, 30 unit tests passing; `tsc --noEmit` clean, `eslint .` clean, `next build` succeeds, runtime against Supabase pending owner environment). P1-07..P1-14 set IN_REVIEW. Also restored the root `[locale]` layout that commit `873365a` had deleted (app could not render without it). Note: `.github/workflows/ci.yml` could not be pushed — the GitHub integration lacks workflow-file write permission; its content is included in the PR description for manual addition.
 - 2026-12-26 — PR #1 merged into `main` (merge commit `08d2412`) by the owner; Phase 1 authentication is live on main. P1-07..P1-13 set COMPLETED (code-level verified: typecheck clean, lint clean, 30/30 unit tests, production build succeeds; runtime sign-off tracked as P1-15). P1-14 set BLOCKED: the PR template is merged, but `.github/workflows/ci.yml` remains empty on main — the GitHub integration lacks workflow-file write permission; the ready-to-paste file content is documented in PR #1's description and needs a one-time manual commit by the owner (or grant the Workflows permission to the integration).
+- 2026-12-26 — Phase 2 data layer on branch `feat/phase2-course-domain`: P2-01 course-domain models (Category, Course, CourseSection, Lesson, LessonResource; 5 enums; FK cascades, orderIndex unique constraints, indexes; migration `20261226034923_course_domain`) and P2-06 demo catalog (8 categories, 6 courses incl. one Arabic-language course, 17 sections, 44 lessons, 7 resources) seeded idempotently through deterministic ids with stale-row cleanup; 16 catalog invariant tests (46 unit tests total; migration + seed verified against local PostgreSQL 17). Generated Prisma client under `src/generated/prisma` untracked — regenerated by `postinstall` (Vercel build safety net).
