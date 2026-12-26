@@ -3,13 +3,17 @@
 import { headers } from "next/headers";
 
 import { db } from "@/lib/db";
+import { completeEnrollmentIfEligible } from "@/lib/assessments";
 import { logger } from "@/lib/logger";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { getSessionUser } from "@/lib/guards";
 
 export type MarkCompleteResult =
-  | { ok: true; courseCompleted: boolean }
-  | { ok: false; error: "unauthenticated" | "not_enrolled" | "not_found" };
+  | { ok: true; courseCompleted: boolean; certificateVerificationId: string | null }
+  | {
+      ok: false;
+      error: "unauthenticated" | "not_enrolled" | "not_found" | "quiz_lesson";
+    };
 
 export type ProgressResult =
   | { ok: true }
@@ -26,6 +30,7 @@ async function enrollmentForLesson(userId: string, lessonId: string) {
   const lesson = await db.lesson.findUnique({
     where: { id: lessonId },
     select: {
+      type: true,
       sectionId: true,
       section: { select: { courseId: true } },
     },
@@ -43,10 +48,13 @@ async function enrollmentForLesson(userId: string, lessonId: string) {
  * Marks a lesson completed (P3-03). Server-side only:
  *  - requires an authenticated ACTIVE user;
  *  - requires an existing enrollment for the lesson's course;
+ *  - QUIZ lessons are completed exclusively by passing their quiz
+ *     (P4-01) — manual completion is rejected;
  *  - upserts the progress row (idempotent re-clicks are no-ops);
- *  - when every lesson of the course is completed, the enrollment itself is
- *    marked COMPLETED (simple Phase 3 rule — the Phase 4 completion-rules
- *    engine will add mandatory-lesson/quiz/score requirements on top).
+ *  - after every completion the Phase 4 completion-rules engine
+ *     (mandatory lessons + passed quizzes) re-evaluates the course and,
+ *     when it passes, marks the enrollment COMPLETED and issues the
+ *     certificate (P4-03, P4-04).
  */
 export async function markLessonCompleteAction(lessonId: unknown): Promise<MarkCompleteResult> {
   if (typeof lessonId !== "string" || lessonId.length === 0) {
@@ -63,6 +71,7 @@ export async function markLessonCompleteAction(lessonId: unknown): Promise<MarkC
 
   const { lesson, enrollment } = await enrollmentForLesson(user.id, lessonId);
   if (!lesson) return { ok: false, error: "not_found" };
+  if (lesson.type === "QUIZ") return { ok: false, error: "quiz_lesson" };
   if (!enrollment) return { ok: false, error: "not_enrolled" };
 
   await db.lessonProgress.upsert({
@@ -71,27 +80,20 @@ export async function markLessonCompleteAction(lessonId: unknown): Promise<MarkC
     create: { enrollmentId: enrollment.id, lessonId, completedAt: new Date() },
   });
 
-  // Simple completion rule: all lessons done => enrollment COMPLETED.
-  const [total, done] = await Promise.all([
-    db.lesson.count({ where: { section: { courseId: enrollment.courseId } } }),
-    db.lessonProgress.count({
-      where: { enrollmentId: enrollment.id, completedAt: { not: null } },
-    }),
-  ]);
-  const courseCompleted = total > 0 && total === done;
+  // Phase 4 completion rules: mandatory lessons + passed quizzes (P4-03).
+  const { courseCompleted, certificateVerificationId } = await completeEnrollmentIfEligible(
+    user.id,
+    enrollment.courseId,
+  );
 
   if (courseCompleted) {
-    await db.enrollment.update({
-      where: { id: enrollment.id },
-      data: { status: "COMPLETED", completedAt: new Date() },
-    });
     logger.info("Enrollment completed", {
       userId: user.id,
       courseId: enrollment.courseId,
     });
   }
 
-  return { ok: true, courseCompleted };
+  return { ok: true, courseCompleted, certificateVerificationId };
 }
 
 /** Saves the video playback position for resume (P3-03). */
