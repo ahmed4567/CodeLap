@@ -3,13 +3,15 @@ import "dotenv/config";
 import bcrypt from "bcryptjs";
 import { PrismaPg } from "@prisma/adapter-pg";
 
-import { PrismaClient } from "../src/generated/prisma/client";
+import { Prisma, PrismaClient } from "../src/generated/prisma/client";
 import {
   demoCategories,
   demoCourseEstimatedMinutes,
   demoCourseId,
   demoCourses,
   demoLessonId,
+  demoQuestionId,
+  demoQuizId,
   demoResourceId,
   demoSectionId,
 } from "../src/lib/demo-catalog";
@@ -81,7 +83,25 @@ async function removeStaleDemoRows() {
       ),
     ),
   );
+  const keepQuizIds = demoCourses.map((course) => demoQuizId(course.slug));
+  const keepQuestionIds = demoCourses.flatMap((course) =>
+    course.sections.flatMap((section) =>
+      section.lessons
+        .filter((lesson) => lesson.type === "QUIZ")
+        .flatMap((lesson) =>
+          (lesson.quiz?.questions ?? []).map((_, index) =>
+            demoQuestionId(course.slug, index + 1),
+          ),
+        ),
+    ),
+  );
 
+  const removedQuestions = await db.quizQuestion.deleteMany({
+    where: { id: { startsWith: "demo-quiz-", notIn: keepQuestionIds } },
+  });
+  const removedQuizzes = await db.quiz.deleteMany({
+    where: { id: { startsWith: "demo-quiz-", notIn: keepQuizIds } },
+  });
   const removedCourses = await db.course.deleteMany({
     where: { id: { startsWith: "demo-course-", notIn: keepCourseIds } },
   });
@@ -96,12 +116,18 @@ async function removeStaleDemoRows() {
   });
 
   const removed =
-    removedCourses.count + removedSections.count + removedLessons.count + removedResources.count;
+    removedCourses.count +
+    removedSections.count +
+    removedLessons.count +
+    removedResources.count +
+    removedQuizzes.count +
+    removedQuestions.count;
   if (removed > 0) {
     console.log(
       `Removed ${removed} stale demo catalog rows ` +
         `(${removedCourses.count} courses, ${removedSections.count} sections, ` +
-        `${removedLessons.count} lessons, ${removedResources.count} resources)`,
+        `${removedLessons.count} lessons, ${removedResources.count} resources, ` +
+        `${removedQuizzes.count} quizzes, ${removedQuestions.count} questions)`,
     );
   }
 }
@@ -151,11 +177,10 @@ async function seedCatalog() {
 
     const courseFields = {
       title: course.title,
-      slug: course.slug,
-      objectives: course.objectives ?? [],
-      prerequisites: course.prerequisites ?? [],
       shortDescription: course.shortDescription,
       description: course.description,
+      objectives: course.objectives ?? [],
+      prerequisites: course.prerequisites ?? [],
       categoryId,
       instructorName: course.instructorName,
       instructorBio: course.instructorBio ?? null,
@@ -229,6 +254,65 @@ async function seedCatalog() {
   );
 }
 
+/**
+ * Seeds the demo quizzes attached to QUIZ lessons (P4-01): one quiz per demo
+ * course, keyed on the deterministic `demo-quiz-<slug>` id, with its questions
+ * on `demo-quiz-<slug>-q<N>` ids. Upserts keep the run idempotent.
+ */
+async function seedQuizzes() {
+  let questionCount = 0;
+
+  for (const course of demoCourses) {
+    for (const section of course.sections) {
+      for (const lesson of section.lessons) {
+        if (lesson.type !== "QUIZ" || !lesson.quiz) continue;
+
+        const quizId = demoQuizId(course.slug);
+        const courseId = demoCourseId(course.slug);
+        const lessonId = demoLessonId(course.slug, section.order, lesson.order);
+        const quizFields = {
+          courseId,
+          lessonId,
+          title: lesson.quiz.title,
+          description: lesson.quiz.description ?? null,
+          passingScore: lesson.quiz.passingScore,
+          timeLimitMinutes: lesson.quiz.timeLimitMinutes ?? null,
+          attemptsAllowed: lesson.quiz.attemptsAllowed ?? null,
+          randomize: lesson.quiz.randomize ?? false,
+        };
+
+        await db.quiz.upsert({
+          where: { id: quizId },
+          update: quizFields,
+          create: { id: quizId, ...quizFields },
+        });
+
+        for (const [index, question] of lesson.quiz.questions.entries()) {
+          const questionId = demoQuestionId(course.slug, index + 1);
+          const questionFields = {
+            quizId,
+            type: question.type,
+            prompt: question.prompt,
+            options: question.options ?? Prisma.DbNull,
+            correctAnswer: question.correctAnswer,
+            explanation: question.explanation ?? null,
+            orderIndex: index + 1,
+          };
+
+          await db.quizQuestion.upsert({
+            where: { id: questionId },
+            update: questionFields,
+            create: { id: questionId, ...questionFields },
+          });
+          questionCount += 1;
+        }
+      }
+    }
+  }
+
+  console.log(`Seeded ${questionCount} quiz questions across the demo courses`);
+}
+
 async function main() {
   for (const user of users) {
     const saved = await upsertUser(user);
@@ -238,6 +322,7 @@ async function main() {
   await removeStaleDemoRows();
   await seedCategories();
   await seedCatalog();
+  await seedQuizzes();
 
   if (process.env.NODE_ENV === "production" && ADMIN_PASSWORD === "ChangeMe123!") {
     console.warn(

@@ -1,11 +1,11 @@
 /**
- * Demo catalog content for development and staging demos (task P2-06).
+ * Demo catalog content for development and staging demos (tasks P2-06, P4-01).
  *
  * `prisma/seed.ts` turns this data into database rows using deterministic ids
  * (`demo-course-<slug>`, `demo-<slug>-s<N>`, `demo-<slug>-s<N>-l<M>`,
- * `demo-<slug>-s<N>-l<M>-r<K>`) so seeding is idempotent: re-running
- * `npm run db:seed` refreshes content in place and removes rows that are no
- * longer part of the demo set.
+ * `demo-<slug>-s<N>-l<M>-r<K>`, `demo-quiz-<slug>`, `demo-quiz-<slug>-q<N>`)
+ * so seeding is idempotent: re-running `npm run db:seed` refreshes content in
+ * place and removes rows that are no longer part of the demo set.
  *
  * Video lessons point at Google's public sample videos and external lessons
  * link to stable public documentation. Everything here is placeholder
@@ -17,13 +17,42 @@ export const DEMO_ID_PREFIX = "demo-";
 export type DemoCourseLevel = "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
 export type DemoPricingModel = "FREE" | "PREMIUM" | "SUBSCRIPTION";
 export type DemoPublicationStatus = "DRAFT" | "PUBLISHED" | "ARCHIVED";
-export type DemoLessonType = "VIDEO" | "TEXT" | "RESOURCE" | "EXTERNAL";
+export type DemoLessonType = "VIDEO" | "TEXT" | "RESOURCE" | "EXTERNAL" | "QUIZ";
 export type DemoResourceKind = "DOWNLOAD" | "LINK";
+export type DemoQuestionType =
+  | "MULTIPLE_CHOICE"
+  | "TRUE_FALSE"
+  | "MULTI_SELECT"
+  | "SHORT_ANSWER";
 
 export interface DemoResource {
   title: string;
   url: string;
   kind: DemoResourceKind;
+}
+
+/** A quiz question; `correctAnswer` is typed per question type. */
+export interface DemoQuizQuestion {
+  prompt: string;
+  type: DemoQuestionType;
+  /** Answer options for MULTIPLE_CHOICE / MULTI_SELECT; omitted otherwise. */
+  options?: string[];
+  /** Correct answer: option index (MULTIPLE_CHOICE), boolean (TRUE_FALSE), option indexes (MULTI_SELECT), or accepted strings (SHORT_ANSWER). */
+  correctAnswer: number | boolean | number[] | string[];
+  explanation?: string;
+}
+
+/** A demo quiz attached to a QUIZ lesson (P4-01). */
+export interface DemoQuiz {
+  title: string;
+  description?: string;
+  /** Minimum passing score in percent (0–100). */
+  passingScore: number;
+  timeLimitMinutes?: number;
+  /** Maximum submitted attempts per student; omitted = unlimited. */
+  attemptsAllowed?: number;
+  randomize?: boolean;
+  questions: DemoQuizQuestion[];
 }
 
 export interface DemoLesson {
@@ -41,6 +70,8 @@ export interface DemoLesson {
   isMandatory?: boolean;
   isPreview?: boolean;
   resources?: DemoResource[];
+  /** Required for QUIZ lessons — seeded into the quizzes table. */
+  quiz?: DemoQuiz;
 }
 
 export interface DemoSection {
@@ -305,6 +336,69 @@ export const demoCourses: DemoCourse[] = [
           },
         ],
       },
+      {
+        order: 5,
+        title: "Final Assessment",
+        lessons: [
+          {
+            order: 1,
+            title: "Course Quiz",
+            type: "QUIZ",
+            durationMinutes: 15,
+            quiz: {
+              title: "Web Development Fundamentals",
+              description: "Check your understanding of the web, HTML, and CSS.",
+              passingScore: 70,
+              timeLimitMinutes: 10,
+              attemptsAllowed: 3,
+              randomize: true,
+              questions: [
+                {
+                  prompt: "Which HTML element represents the highest-level heading on a page?",
+                  type: "MULTIPLE_CHOICE",
+                  options: ["<h1>", "<head>", "<header>", "<title>"],
+                  correctAnswer: 0,
+                  explanation:
+                    "<h1> is the top-level heading. <head> holds document metadata, <header> is a page-region container, and <title> defines the tab name.",
+                },
+                {
+                  prompt: "Semantic HTML improves accessibility and search engine understanding.",
+                  type: "TRUE_FALSE",
+                  correctAnswer: true,
+                  explanation:
+                    "Elements like nav, main, and article expose document structure to assistive technology and crawlers.",
+                },
+                {
+                  prompt: "Which layout tools belong to modern CSS?",
+                  type: "MULTI_SELECT",
+                  options: ["Flexbox", "HTML tables", "CSS Grid", "Framesets"],
+                  correctAnswer: [0, 2],
+                  explanation:
+                    "Flexbox and Grid are the modern CSS layout systems; layout tables and framesets are legacy markup approaches.",
+                },
+                {
+                  prompt: "Which CSS property sets the space inside an element, between its content and its border?",
+                  type: "SHORT_ANSWER",
+                  correctAnswer: ["padding", "the padding property", "padding property"],
+                  explanation: "Padding is the inner space; margin is the space outside the border.",
+                },
+                {
+                  prompt: "What does CSS stand for?",
+                  type: "MULTIPLE_CHOICE",
+                  options: [
+                    "Cascading Style Sheets",
+                    "Computer Styled Sections",
+                    "Creative Style System",
+                    "Colorful Sheet Syntax",
+                  ],
+                  correctAnswer: 0,
+                  explanation: "CSS stands for Cascading Style Sheets, the styling language of the web.",
+                },
+              ],
+            },
+          },
+        ],
+      },
     ],
   },
   {
@@ -406,6 +500,46 @@ export const demoCourses: DemoCourse[] = [
                 kind: "LINK",
               },
             ],
+          },
+        ],
+      },
+      {
+        order: 4,
+        title: "Assessment",
+        lessons: [
+          {
+            order: 1,
+            title: "Course Quiz",
+            type: "QUIZ",
+            durationMinutes: 10,
+            quiz: {
+              title: "UI/UX Essentials",
+              description: "A short check of the core UX concepts from the course.",
+              passingScore: 60,
+              attemptsAllowed: 2,
+              questions: [
+                {
+                  prompt: "What does UX stand for?",
+                  type: "MULTIPLE_CHOICE",
+                  options: ["User Experience", "Universal Extension", "User Exchange", "Unified Experience"],
+                  correctAnswer: 0,
+                  explanation: "UX = User Experience: how a person feels when interacting with a product.",
+                },
+                {
+                  prompt: "Usability testing is useful only with dozens of participants.",
+                  type: "TRUE_FALSE",
+                  correctAnswer: false,
+                  explanation: "Nielsen's research shows five participants uncover most major usability problems.",
+                },
+                {
+                  prompt: "Which of these are vector image formats?",
+                  type: "MULTI_SELECT",
+                  options: ["SVG", "PNG", "EPS", "JPEG"],
+                  correctAnswer: [0, 2],
+                  explanation: "SVG and EPS are vector formats; PNG and JPEG are raster (pixel) formats.",
+                },
+              ],
+            },
           },
         ],
       },
@@ -511,6 +645,55 @@ export const demoCourses: DemoCourse[] = [
           },
         ],
       },
+      {
+        order: 4,
+        title: "Assessment",
+        lessons: [
+          {
+            order: 1,
+            title: "Course Quiz",
+            type: "QUIZ",
+            durationMinutes: 10,
+            quiz: {
+              title: "Digital Marketing Basics",
+              description: "Key concepts: funnels, metrics, and channels.",
+              passingScore: 70,
+              attemptsAllowed: 3,
+              questions: [
+                {
+                  prompt: "What does CAC stand for in marketing analytics?",
+                  type: "MULTIPLE_CHOICE",
+                  options: [
+                    "Customer Acquisition Cost",
+                    "Content Amplification Cycle",
+                    "Customer Activity Count",
+                    "Campaign Adjustment Coefficient",
+                  ],
+                  correctAnswer: 0,
+                  explanation: "CAC is the average spend required to acquire one new customer.",
+                },
+                {
+                  prompt: "SEO results are typically immediate.",
+                  type: "TRUE_FALSE",
+                  correctAnswer: false,
+                  explanation:
+                    "SEO compounds over months; paid channels are the ones that can return same-day results.",
+                },
+                {
+                  prompt: "In digital advertising, what does CPM stand for?",
+                  type: "SHORT_ANSWER",
+                  correctAnswer: [
+                    "cost per mille",
+                    "cost per thousand impressions",
+                    "cost per mille impressions",
+                  ],
+                  explanation: "CPM — cost per mille — is the price an advertiser pays per thousand impressions.",
+                },
+              ],
+            },
+          },
+        ],
+      },
     ],
   },
   {
@@ -609,6 +792,53 @@ export const demoCourses: DemoCourse[] = [
           },
         ],
       },
+      {
+        order: 4,
+        title: "Assessment",
+        lessons: [
+          {
+            order: 1,
+            title: "Course Quiz",
+            type: "QUIZ",
+            durationMinutes: 12,
+            quiz: {
+              title: "Python for Data Science",
+              description: "Check the core Python and tooling concepts.",
+              passingScore: 70,
+              timeLimitMinutes: 10,
+              attemptsAllowed: 2,
+              questions: [
+                {
+                  prompt: "Which library is the de-facto standard for dataframes in Python?",
+                  type: "MULTIPLE_CHOICE",
+                  options: ["pandas", "flask", "requests", "pytest"],
+                  correctAnswer: 0,
+                  explanation: "pandas provides the DataFrame — the workhorse table structure of Python data work.",
+                },
+                {
+                  prompt: "Which of these belong to the PyData toolchain?",
+                  type: "MULTI_SELECT",
+                  options: ["NumPy", "requests", "pandas", "Matplotlib"],
+                  correctAnswer: [0, 2, 3],
+                  explanation: "NumPy, pandas, and Matplotlib are the core PyData stack; requests is a web client.",
+                },
+                {
+                  prompt: "A Jupyter notebook can mix executable code, markdown notes, and charts in one document.",
+                  type: "TRUE_FALSE",
+                  correctAnswer: true,
+                  explanation: "That mix of narrative, code, and output is exactly what notebooks are built for.",
+                },
+                {
+                  prompt: "Which Python keyword defines a function?",
+                  type: "SHORT_ANSWER",
+                  correctAnswer: ["def", "the def keyword", "def keyword"],
+                  explanation: "Functions in Python are defined with the def keyword.",
+                },
+              ],
+            },
+          },
+        ],
+      },
     ],
   },
   {
@@ -696,6 +926,46 @@ export const demoCourses: DemoCourse[] = [
           },
         ],
       },
+      {
+        order: 3,
+        title: "الاختبار النهائي",
+        lessons: [
+          {
+            order: 1,
+            title: "اختبار المقرر",
+            type: "QUIZ",
+            durationMinutes: 12,
+            quiz: {
+              title: "أساسيات البرمجة بلغة بايثون",
+              description: "اختبار قصير للتأكد من فهم المفاهيم الأساسية.",
+              passingScore: 70,
+              timeLimitMinutes: 8,
+              attemptsAllowed: 3,
+              questions: [
+                {
+                  prompt: "أي دالة تُستخدم في بايثون لطباعة النصوص؟",
+                  type: "MULTIPLE_CHOICE",
+                  options: ["print()", "echo", "log()", "write()"],
+                  correctAnswer: 0,
+                  explanation: "الدالة print() هي التي تطبع النص في بايثون، أما echo فهي خاصة بلغة PHP.",
+                },
+                {
+                  prompt: "المتغيرات في بايثون لا تحتاج إلى تحديد نوعها مسبقًا.",
+                  type: "TRUE_FALSE",
+                  correctAnswer: true,
+                  explanation: "بايثون لغة ذات كتابة ديناميكية، فالمترجم يستنتج نوع المتغير من قيمته.",
+                },
+                {
+                  prompt: "ما هو اسم الدالة المدمجة التي تعطي طول القائمة؟",
+                  type: "SHORT_ANSWER",
+                  correctAnswer: ["len", "len()", "الدالة len"],
+                  explanation: "الدالة len() تعيد عدد عناصر القائمة.",
+                },
+              ],
+            },
+          },
+        ],
+      },
     ],
   },
   {
@@ -779,6 +1049,58 @@ export const demoCourses: DemoCourse[] = [
           },
         ],
       },
+      {
+        order: 3,
+        title: "Assessment",
+        lessons: [
+          {
+            order: 1,
+            title: "Course Quiz",
+            type: "QUIZ",
+            durationMinutes: 15,
+            quiz: {
+              title: "Finance and Strategy",
+              description: "Verify you can read the statements and use the frameworks.",
+              passingScore: 70,
+              timeLimitMinutes: 15,
+              attemptsAllowed: 2,
+              questions: [
+                {
+                  prompt: "Which statement reports revenues and expenses over a period?",
+                  type: "MULTIPLE_CHOICE",
+                  options: ["Income statement", "Balance sheet", "Cash flow statement", "Equity statement"],
+                  correctAnswer: 0,
+                  explanation: "The income statement covers a period; the balance sheet is a snapshot at one date.",
+                },
+                {
+                  prompt: "Revenue always equals profit.",
+                  type: "TRUE_FALSE",
+                  correctAnswer: false,
+                  explanation: "Profit is revenue minus costs and expenses; healthy revenue can still lose money.",
+                },
+                {
+                  prompt: "Which documents belong to the three financial statements?",
+                  type: "MULTI_SELECT",
+                  options: ["Income statement", "Balance sheet", "Cash flow statement", "Growth plan"],
+                  correctAnswer: [0, 1, 2],
+                  explanation: "The three statements are the income statement, balance sheet, and cash flow statement.",
+                },
+                {
+                  prompt: "Which framework compresses a business model into nine blocks?",
+                  type: "SHORT_ANSWER",
+                  correctAnswer: [
+                    "business model canvas",
+                    "the business model canvas",
+                    "business model canvas (bmc)",
+                    "bmc",
+                  ],
+                  explanation: "The Business Model Canvas lays out a business in nine building blocks.",
+                },
+              ],
+            },
+          },
+        ],
+      },
     ],
   },
 ];
@@ -806,6 +1128,16 @@ export function demoResourceId(
   resourceIndex: number,
 ): string {
   return `${DEMO_ID_PREFIX}${slug}-s${sectionOrder}-l${lessonOrder}-r${resourceIndex}`;
+}
+
+/** Deterministic database id for a demo quiz attached to a course. */
+export function demoQuizId(slug: string): string {
+  return `${DEMO_ID_PREFIX}quiz-${slug}`;
+}
+
+/** Deterministic database id for a demo quiz question (1-based order). */
+export function demoQuestionId(slug: string, questionOrder: number): string {
+  return `${DEMO_ID_PREFIX}quiz-${slug}-q${questionOrder}`;
 }
 
 /** Total minutes of a demo course, computed from its lesson durations. */

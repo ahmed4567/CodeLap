@@ -6,6 +6,8 @@ import {
   demoCourses,
   demoCourseId,
   demoLessonId,
+  demoQuestionId,
+  demoQuizId,
   demoResourceId,
   demoSectionId,
 } from "@/lib/demo-catalog";
@@ -81,8 +83,10 @@ describe("demo courses", () => {
             expect(lesson.externalUrl).toMatch(/^https:\/\//);
           } else if (lesson.type === "RESOURCE") {
             expect((lesson.resources ?? []).length).toBeGreaterThan(0);
+          } else if (lesson.type === "QUIZ") {
+            expect(lesson.quiz).toBeDefined();
+            expect((lesson.quiz?.questions ?? []).length).toBeGreaterThan(0);
           } else {
-            // Quiz lessons arrive with the Phase 4 quiz engine.
             expect.unreachable(`unexpected demo lesson type: ${lesson.type}`);
           }
         }
@@ -162,6 +166,91 @@ describe("demo courses", () => {
   });
 });
 
+describe("demo quizzes", () => {
+  const quizLessons = demoCourses.flatMap((course) =>
+    course.sections
+      .flatMap((section) => section.lessons)
+      .filter((lesson) => lesson.type === "QUIZ"),
+  );
+
+  it("gives every course a final quiz lesson", () => {
+    expect(quizLessons.length).toBe(demoCourses.length);
+    for (const course of demoCourses) {
+      const hasQuiz = course.sections.some((section) =>
+        section.lessons.some((lesson) => lesson.type === "QUIZ"),
+      );
+      expect(hasQuiz).toBe(true);
+    }
+  });
+
+  it("keeps question content coherent with the question type", () => {
+    for (const lesson of quizLessons) {
+      for (const question of lesson.quiz?.questions ?? []) {
+        expect(question.prompt.trim().length).toBeGreaterThan(0);
+
+        if (question.type === "MULTIPLE_CHOICE") {
+          expect((question.options ?? []).length).toBeGreaterThanOrEqual(2);
+          expect(Number.isInteger(question.correctAnswer)).toBe(true);
+          expect((question.correctAnswer as number) >= 0).toBe(true);
+          expect(
+            (question.correctAnswer as number) < (question.options ?? []).length,
+          ).toBe(true);
+        } else if (question.type === "TRUE_FALSE") {
+          expect(typeof question.correctAnswer).toBe("boolean");
+        } else if (question.type === "MULTI_SELECT") {
+          expect((question.options ?? []).length).toBeGreaterThanOrEqual(2);
+          expect(Array.isArray(question.correctAnswer)).toBe(true);
+          const answers = question.correctAnswer as number[];
+          expect(new Set(answers).size).toBe(answers.length);
+          for (const answer of answers) {
+            expect(answer).toBeGreaterThanOrEqual(0);
+            expect(answer).toBeLessThan((question.options ?? []).length);
+          }
+        } else if (question.type === "SHORT_ANSWER") {
+          expect(Array.isArray(question.correctAnswer)).toBe(true);
+          expect((question.correctAnswer as string[]).length).toBeGreaterThan(0);
+          for (const accepted of question.correctAnswer as string[]) {
+            expect(accepted.trim().length).toBeGreaterThan(0);
+          }
+        } else {
+          expect.unreachable(`unexpected question type: ${question.type}`);
+        }
+      }
+    }
+  });
+
+  it("keeps quiz configuration inside valid ranges", () => {
+    for (const lesson of quizLessons) {
+      const quiz = lesson.quiz;
+      if (!quiz) continue;
+      expect(quiz.passingScore).toBeGreaterThanOrEqual(1);
+      expect(quiz.passingScore).toBeLessThanOrEqual(100);
+      if (quiz.timeLimitMinutes !== undefined) {
+        expect(quiz.timeLimitMinutes).toBeGreaterThan(0);
+      }
+      if (quiz.attemptsAllowed !== undefined) {
+        expect(quiz.attemptsAllowed).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("spans all four question types across the catalog", () => {
+    const types = new Set(
+      quizLessons.flatMap((lesson) =>
+        (lesson.quiz?.questions ?? []).map((question) => question.type),
+      ),
+    );
+    expect(types).toEqual(
+      new Set(["MULTIPLE_CHOICE", "TRUE_FALSE", "MULTI_SELECT", "SHORT_ANSWER"]),
+    );
+  });
+
+  it("builds deterministic quiz and question ids", () => {
+    expect(demoQuizId("web-development")).toBe("demo-quiz-web-development");
+    expect(demoQuestionId("web-development", 2)).toBe("demo-quiz-web-development-q2");
+  });
+});
+
 describe("demo id helpers", () => {
   it("builds deterministic ids from slugs and orders", () => {
     expect(demoCourseId("web-development")).toBe("demo-course-web-development");
@@ -179,6 +268,18 @@ describe("demo id helpers", () => {
       ...demoCourses.flatMap((course) =>
         course.sections.flatMap((section) =>
           section.lessons.map((lesson) => demoLessonId(course.slug, section.order, lesson.order)),
+        ),
+      ),
+      ...demoCourses.map((course) => demoQuizId(course.slug)),
+      ...demoCourses.flatMap((course) =>
+        course.sections.flatMap((section) =>
+          section.lessons
+            .filter((lesson) => lesson.type === "QUIZ")
+            .flatMap((lesson) =>
+              (lesson.quiz?.questions ?? []).map((_, index) =>
+                demoQuestionId(course.slug, index + 1),
+              ),
+            ),
         ),
       ),
     ];

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { BookOpen, Clock3, CheckCircle2, Bookmark, StickyNote } from "lucide-react";
+import { BookOpen, Clock3, CheckCircle2, Bookmark, StickyNote, Award } from "lucide-react";
 
 import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { getSessionUser } from "@/lib/guards";
+import { listUserCertificates } from "@/lib/certificates";
 import {
   getContinueLearning,
   getDashboardStats,
@@ -15,7 +17,7 @@ export const metadata: Metadata = {
   title: "Dashboard — CodeLap",
 };
 
-/** Student dashboard (P3-01): stats cards + continue learning. */
+/** Student dashboard (P3-01): stats cards + continue learning + certificates (P4-04). */
 export default async function DashboardPage({
   params,
 }: {
@@ -26,9 +28,10 @@ export default async function DashboardPage({
   const t = await getTranslations({ locale, namespace: "Student" });
 
   const user = await getSessionUser();
-  const [stats, continueLearning] = await Promise.all([
+  const [stats, continueLearning, certificates] = await Promise.all([
     getDashboardStats(user!.id),
     getContinueLearning(user!.id),
+    listUserCertificates(user!.id),
   ]);
 
   const cards = [
@@ -67,6 +70,12 @@ export default async function DashboardPage({
       value: stats.noteCount,
       Icon: StickyNote,
       testid: "stat-notes",
+    },
+    {
+      label: t("statCertificates"),
+      value: stats.certificateCount,
+      Icon: Award,
+      testid: "stat-certificates",
     },
   ];
 
@@ -113,6 +122,62 @@ export default async function DashboardPage({
           </Link>
         </div>
         <ContinueLearningList items={continueLearning} locale={locale} />
+      </section>
+
+      {/* Certificates (P4-04) */}
+      <section aria-labelledby="certificates-heading" className="mt-10">
+        <h2 id="certificates-heading" className="mb-3 text-lg font-semibold">
+          {t("certificatesHeading")}
+        </h2>
+        {certificates.length > 0 ? (
+          <ul className="grid gap-4 sm:grid-cols-2" data-testid="certificates-list">
+            {certificates.map((certificate) => (
+              <li key={certificate.id}>
+                <Card size="sm">
+                  <CardContent className="space-y-2">
+                    <div className="flex items-start gap-3">
+                      <Award aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold">
+                          {certificate.courseTitle}
+                        </p>
+                        <p className="text-muted-foreground text-xs">
+                          {t("issuedOn", {
+                            date: new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : locale, {
+                              dateStyle: "medium",
+                              timeZone: "UTC",
+                            }).format(certificate.issuedAt),
+                          })}
+                        </p>
+                        {certificate.revokedAt ? (
+                          <p className="text-destructive text-xs">{t("revokedLabel")}</p>
+                        ) : null}
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <Button size="sm" variant="outline" asChild>
+                        <Link href={`/verify/${certificate.verificationId}`}>
+                          {t("verifyLabel")}
+                        </Link>
+                      </Button>
+                      {!certificate.revokedAt ? (
+                        <Button size="sm" variant="outline" asChild>
+                          <a href={`/api/certificates/${certificate.verificationId}/pdf`}>
+                            {t("certificateDownload")}
+                          </a>
+                        </Button>
+                      ) : null}
+                    </div>
+                  </CardContent>
+                </Card>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-muted-foreground text-sm" data-testid="certificates-empty">
+            {t("certificateEmpty")}
+          </p>
+        )}
       </section>
     </main>
   );
