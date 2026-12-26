@@ -176,6 +176,7 @@ async function seedCatalog() {
     }
 
     const courseFields = {
+      slug: course.slug,
       title: course.title,
       shortDescription: course.shortDescription,
       description: course.description,
