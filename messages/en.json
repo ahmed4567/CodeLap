@@ -1,6 +1,13 @@
 {
-  "Common": { "appName": "CodeLap", "language": "Language", "switchLanguage": "Switch language" },
-  "Home": { "title": "Learn new skills, your way", "cta": "Explore Courses" },
+  "Common": {
+    "appName": "CodeLap",
+    "language": "Language",
+    "switchLanguage": "Switch language"
+  },
+  "Home": {
+    "title": "Learn new skills, your way",
+    "cta": "Explore Courses"
+  },
   "Nav": {
     "main": "Main navigation",
     "menu": "Menu",
@@ -66,5 +73,94 @@
     "password_too_long": "Password must be at most 72 characters.",
     "password_mismatch": "Passwords do not match.",
     "terms_required": "You must accept the terms to continue."
+  },
+  "Catalog": {
+    "title": "Explore Courses",
+    "resultCount": "{count, plural, =0 {No courses} one {# course} other {# courses}} found",
+    "searchPlaceholder": "Search courses, instructors, keywords…",
+    "searchLabel": "Search courses",
+    "filterCategory": "Filter by category",
+    "filterAllCategories": "All categories",
+    "filterLevel": "Filter by level",
+    "filterAllLevels": "All levels",
+    "filterDuration": "Filter by duration",
+    "filterAllDurations": "Any duration",
+    "filterPrice": "Filter by price",
+    "filterAllPrices": "Any price",
+    "filterRating": "Filter by rating",
+    "filterAllRatings": "Any rating",
+    "filterLanguage": "Filter by language",
+    "filterAllLanguages": "All languages",
+    "sortBy": "Sort by",
+    "applyFilters": "Apply",
+    "clearFilters": "Clear",
+    "noResults": "No courses match your filters. Try clearing them.",
+    "priceFree": "Free",
+    "priceSubscription": "Subscription",
+    "ratingValue": "{rating} / 5",
+    "ratingNone": "No ratings yet",
+    "durationHours": "{hours} h",
+    "lessonCount": "{count, plural, one {# lesson} other {# lessons}}",
+    "enrolled": "Enrolled",
+    "paginationLabel": "Pagination",
+    "previous": "Previous",
+    "next": "Next",
+    "pageIndicator": "Page {page} of {pageCount}",
+    "levels": {
+      "BEGINNER": "Beginner",
+      "INTERMEDIATE": "Intermediate",
+      "ADVANCED": "Advanced"
+    },
+    "durations": {
+      "short": "Under 3 hours",
+      "medium": "3–6 hours",
+      "long": "Over 6 hours"
+    },
+    "prices": {
+      "free": "Free only",
+      "paid": "Paid"
+    },
+    "sorts": {
+      "popular": "Most popular",
+      "rating": "Highest rated",
+      "newest": "Recently added",
+      "recommended": "Recommended",
+      "price-asc": "Price: low to high"
+    }
+  },
+  "CourseDetails": {
+    "aboutHeading": "About this course",
+    "objectivesHeading": "What you'll learn",
+    "prerequisitesHeading": "Prerequisites",
+    "prerequisitesNone": "No prerequisites — everyone is welcome.",
+    "curriculumHeading": "Course curriculum",
+    "previewHint": "{count, plural, one {# lesson} other {# lessons}} are free previews.",
+    "previewLabel": "Preview",
+    "lockedLesson": "Locked lesson — enroll to unlock",
+    "sectionHeading": "Section {index}: {title}",
+    "sectionLessonCount": "{count, plural, one {# lesson} other {# lessons}}",
+    "instructorHeading": "Your instructor",
+    "level": {
+      "BEGINNER": "Beginner",
+      "INTERMEDIATE": "Intermediate",
+      "ADVANCED": "Advanced"
+    },
+    "priceFree": "Free",
+    "priceSubscription": "Included with subscription",
+    "ratingValue": "{rating} / 5",
+    "ratingNone": "No ratings yet",
+    "durationHours": "{hours} h of content",
+    "lessonCount": "{count, plural, one {# lesson} other {# lessons}}",
+    "enrollButton": "Enroll now",
+    "enrolling": "Enrolling…",
+    "enrolledLabel": "You're enrolled",
+    "enrollSignInFirst": "Sign in to enroll",
+    "enrollPaidUnavailable": "Available with a paid plan (coming soon)",
+    "enrollErrorRateLimited": "Too many attempts. Please try again in a moment.",
+    "enrollNote": "Learn at your own pace — enrollment is free for this course.",
+    "enrollmentStatus": {
+      "ACTIVE": "Enrolled — start learning from your dashboard.",
+      "COMPLETED": "Completed — congratulations!"
+    }
   }
 }
