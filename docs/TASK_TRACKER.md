@@ -22,8 +22,8 @@ Priorities: **P0** = MVP critical path · **P1** = required for MVP · **P2** = 
 | Phase | Scope | Status | Done / Total |
 | --- | --- | --- | --- |
 | 1 | Foundation & Authentication | IN_PROGRESS | 13 / 15 |
-| 2 | Course Discovery | IN_PROGRESS | 6 / 6 |
-| 3 | Learning Management | NOT_STARTED | 0 / 5 |
+| 2 | Course Discovery | COMPLETED | 6 / 6 |
+| 3 | Learning Management | IN_PROGRESS | 5 / 5 |
 | 4 | Assessments & Certificates | NOT_STARTED | 0 / 4 |
 | 5 | Monetization | NOT_STARTED | 0 / 5 |
 | 6 | Administration | NOT_STARTED | 0 / 5 |
@@ -57,21 +57,21 @@ Priorities: **P0** = MVP critical path · **P1** = required for MVP · **P2** = 
 | ID | Task | Pri | Depends | Status | Acceptance criteria |
 | --- | --- | --- | --- | --- | --- |
 | P2-01 | Course-domain DB models: Category, Course, CourseSection, Lesson, LessonResource + migration | P0 | P1-06 | COMPLETED | Normalized per DATABASE_SCHEMA.md; FKs, unique constraints, indexes |
-| P2-02 | Catalog page: server-rendered listing + pagination | P0 | P2-01 | IN_REVIEW | Guests browse published courses; paginated; cached public content |
-| P2-03 | Catalog search + filters (category, level, duration, rating, price, language) + sorting (popular, rating, newest, recommended, price) | P0 | P2-02 | IN_REVIEW | Search by title/keyword/instructor/category; filters combine; all sort orders work |
-| P2-04 | Course details page: curriculum preview, objectives, prerequisites, pricing, reviews summary | P0 | P2-01 | IN_REVIEW | Guests see details + preview lessons only; protected lessons not exposed |
-| P2-05 | Enrollment server action + access validation (free courses first; server-side only) | P0 | P2-01, P1-11 | IN_REVIEW | One enrollment per student per course; unauthenticated requests rejected |
+| P2-02 | Catalog page: server-rendered listing + pagination | P0 | P2-01 | COMPLETED | Guests browse published courses; paginated; cached public content |
+| P2-03 | Catalog search + filters (category, level, duration, rating, price, language) + sorting (popular, rating, newest, recommended, price) | P0 | P2-02 | COMPLETED | Search by title/keyword/instructor/category; filters combine; all sort orders work |
+| P2-04 | Course details page: curriculum preview, objectives, prerequisites, pricing, reviews summary | P0 | P2-01 | COMPLETED | Guests see details + preview lessons only; protected lessons not exposed |
+| P2-05 | Enrollment server action + access validation (free courses first; server-side only) | P0 | P2-01, P1-11 | COMPLETED | One enrollment per student per course; unauthenticated requests rejected |
 | P2-06 | Demo content seed: categories + courses with sections/lessons | P1 | P2-01 | COMPLETED | Seed yields a browsable catalog for dev/demo |
 
 ## Phase 3 — Learning Management
 
 | ID | Task | Pri | Depends | Status | Acceptance criteria |
 | --- | --- | --- | --- | --- | --- |
-| P3-01 | Student dashboard shell: protected `(student)` layout, stats cards, continue-learning | P0 | P1-11, P2-05 | NOT_STARTED | Guests redirected; enrolled/in-progress/completed counts shown |
-| P3-02 | Course player: video/text lessons, resources, prev/next navigation, sidebar curriculum | P0 | P3-01 | NOT_STARTED | Authorized students only; mobile-optimized; minimal distraction layout |
-| P3-03 | Progress tracking: lesson completion rules, video resume position, cross-device sync | P0 | P3-02 | NOT_STARTED | Progress persisted server-side; resume works across sessions |
-| P3-04 | Bookmarks & notes: per-lesson bookmarks, timestamps, notes | P1 | P3-02 | NOT_STARTED | Private to the owning student |
-| P3-05 | My Courses tabs (all / in progress / completed / saved) + wishlist | P1 | P3-01 | NOT_STARTED | Saved courses persist; tabs filter correctly |
+| P3-01 | Student dashboard shell: protected `(student)` layout, stats cards, continue-learning | P0 | P1-11, P2-05 | IN_REVIEW | Guests redirected; enrolled/in-progress/completed counts shown |
+| P3-02 | Course player: video/text lessons, resources, prev/next navigation, sidebar curriculum | P0 | P3-01 | IN_REVIEW | Authorized students only; mobile-optimized; minimal distraction layout |
+| P3-03 | Progress tracking: lesson completion rules, video resume position, cross-device sync | P0 | P3-02 | IN_REVIEW | Progress persisted server-side; resume works across sessions |
+| P3-04 | Bookmarks & notes: per-lesson bookmarks, timestamps, notes | P1 | P3-02 | IN_REVIEW | Private to the owning student |
+| P3-05 | My Courses tabs (all / in progress / completed / saved) + wishlist | P1 | P3-01 | IN_REVIEW | Saved courses persist; tabs filter correctly |
 
 ## Phase 4 — Assessments & Certificates
 
@@ -135,3 +135,5 @@ Multi-instructor marketplace, instructor dashboards, AI tutor, personalized reco
 - 2026-12-26 — Phase 2 opened: course catalog domain implemented on branch `feat/phase2-course-domain` (PR #2) — Category, Course, CourseSection, Lesson, LessonResource models + 5 enums; migration `20261226034923_course_domain` verified against a local PostgreSQL 19 instance and byte-identical to `prisma migrate diff` output; demo content seed (`src/lib/demo-catalog.ts`: 8 categories / 6 courses / 17 sections / 44 lessons / 7 resources, incl. an Arabic-language course) with deterministic `demo-*` ids — two consecutive seed runs produce identical counts, stale-row cleanup tested; 16 new unit tests (46/46 passing); `tsc --noEmit`, `eslint .`, `next build` all clean. P2-01 and P2-06 set IN_REVIEW (code-complete; runtime catalog browse lands with P2-02). The PR also stops tracking the 13 generated Prisma client files under `src/generated/prisma` — `.gitignore` already declared them, postinstall regenerates via `prisma generate`, and the PR's Vercel check is the safety net. Post-merge action for owner: run `prisma migrate deploy` against Supabase (sandbox lacks Supabase credentials), then optionally `npm run db:seed` to populate the demo catalog.
 - 2026-12-26 — PR #2 and PR #3 merged into `main`; the catalog domain models and the db-migrate workflow are live on main. P2-01 and P2-06 set COMPLETED (code-level verified: migration + seed verified against live PostgreSQL; 16 catalog invariant tests green; merged via PR #2).
 - 2026-12-26 — Phase 2 catalog UI implemented on branch `feat/phase2-catalog-ui` (PR #4): catalog page at `/[locale]/courses` (server-rendered listing, pagination, cached public content via `unstable_cache` 60s), search + filters (category/level/duration/rating/price/language) + 5 sort orders via validated URL query params (no-JS GET form, shareable URLs), course details page at `/[locale]/courses/[slug]` (objectives, prerequisites, curriculum with preview-only access for guests, instructor card, price + enrollment panel), enrollment server action with server-side auth/status/PUBLISHED/FREE checks + unique(userId, courseId) one-enrollment rule + P2002->already_enrolled + rate limiting. Schema additions: courses.slug (unique, backfill migration), objectives/prerequisites string[], enrollments table + EnrollmentStatus enum (migration `20261226080000_catalog_discovery`). Demo catalog enriched with objectives/prerequisites for all 6 courses. 58/58 unit tests, `tsc --noEmit`, `eslint .`, `next build` all clean; runtime smoke-verified against live PostgreSQL 19 (catalog/filters/sorting/details/404/Arabic-RTL/login/enrolled views, plus DB-level enrollment integrity checks). P2-01/P2-06 set COMPLETED (PR #2 merged); P2-02..P2-05 set IN_REVIEW.
+- 2026-12-26 — PR #4 merged into `main` (merge commit `631c1a9`); Phase 2 — Course Discovery is complete on main. P2-02..P2-05 set COMPLETED.
+- 2026-12-26 — Phase 3 implemented on branch `feat/phase3-learning` (PR #5): protected `(student)` layout (requireAuthOrRedirect), dashboard with 6 stats cards + continue-learning list, course player at `/learn/[slug]/[lessonId]` (video/TEXT/EXTERNAL lessons, resources, prev/next, sidebar curriculum with per-section completion, video resume via throttled position saves), lesson completion + all-lessons-done→enrollment COMPLETED transition, per-lesson bookmarks + notes (private, author-only deletes), My Courses tabs (all/in-progress/completed/saved) + wishlist with save/unsave from the course details page. Schema additions in migration `20261226101500_learning_engagement`: lesson_progress (enrollmentId+lessonId unique), bookmarks (userId+lessonId unique), learning_notes, wishlist_items (userId+courseId unique). 58/58 unit tests, `tsc --noEmit`, `eslint .`, `next build` clean; runtime smoke-verified over HTTP against live PostgreSQL 19 (guest redirect, dashboard stats, player, guest player redirect, tabs, Arabic RTL) plus 12 DB-level integration checks (progress idempotency, uniqueness rules, completion transition). P3-01..P3-05 set IN_REVIEW.
