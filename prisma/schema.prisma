@@ -77,13 +77,82 @@ model Enrollment {
   createdAt   DateTime         @default(now())
   updatedAt   DateTime         @updatedAt
 
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  user     User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course   Course          @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  progress LessonProgress[]
 
   @@unique([userId, courseId])
   @@index([userId])
   @@index([courseId])
   @@map("enrollments")
+}
+
+// ---------------------------------------------------------------------------
+// Learning & engagement (Phase 3) — APP_SPEC §8, DATABASE_SCHEMA.md §2
+// ---------------------------------------------------------------------------
+
+model LessonProgress {
+  id                  String    @id @default(cuid())
+  enrollmentId        String
+  lessonId            String
+  completedAt         DateTime?
+  videoPositionSeconds Int      @default(0)
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  enrollment Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  lesson     Lesson     @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([enrollmentId, lessonId])
+  @@index([lessonId])
+  @@map("lesson_progress")
+}
+
+model Bookmark {
+  id              String   @id @default(cuid())
+  userId          String
+  lessonId        String
+  videoSeconds    Int?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, lessonId])
+  @@index([userId])
+  @@map("bookmarks")
+}
+
+model LearningNote {
+  id                String   @id @default(cuid())
+  userId            String
+  lessonId          String
+  videoSeconds      Int?
+  body              String
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@index([userId, lessonId])
+  @@map("learning_notes")
+}
+
+model WishlistItem {
+  id        String   @id @default(cuid())
+  userId    String
+  courseId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@index([userId])
+  @@map("wishlist_items")
 }
 
 model Category {
@@ -129,6 +198,7 @@ model Course {
   category   Category        @relation(fields: [categoryId], references: [id])
   sections   CourseSection[]
   enrollments Enrollment[]
+  wishlist    WishlistItem[]
 
   @@index([categoryId])
   @@index([status])
@@ -168,6 +238,9 @@ model Lesson {
 
   section   CourseSection    @relation(fields: [sectionId], references: [id], onDelete: Cascade)
   resources LessonResource[]
+  progress  LessonProgress[]
+  bookmarks Bookmark[]
+  notes     LearningNote[]
 
   @@unique([sectionId, orderIndex])
   @@index([sectionId])
@@ -204,6 +277,9 @@ model User {
   accounts Account[]
   sessions Session[]
   enrollments Enrollment[]
+  bookmarks  Bookmark[]
+  notes      LearningNote[]
+  wishlist   WishlistItem[]
 
   @@index([role])
   @@index([status])
