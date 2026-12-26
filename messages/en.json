@@ -19,7 +19,8 @@
     "about": "About Us",
     "login": "Log in",
     "signUp": "Sign up",
-    "signOut": "Log out"
+    "signOut": "Log out",
+    "dashboard": "Dashboard"
   },
   "Footer": {
     "tagline": "Learn practical skills at your own pace.",
@@ -162,5 +163,63 @@
       "ACTIVE": "Enrolled — start learning from your dashboard.",
       "COMPLETED": "Completed — congratulations!"
     }
+  },
+  "Student": {
+    "welcome": "Welcome back, {name}",
+    "subtitle": "Here's where you left off.",
+    "statEnrolled": "Enrolled",
+    "statInProgress": "In progress",
+    "statCompleted": "Completed",
+    "statHours": "Learning hours",
+    "statBookmarks": "Bookmarks",
+    "statNotes": "Notes",
+    "continueHeading": "Continue learning",
+    "continueEmpty": "You're not enrolled in any course yet — browse the catalog to start.",
+    "nextLesson": "Next lesson",
+    "progressLabel": "Course progress",
+    "progressPercent": "{percent}% complete",
+    "continueButton": "Continue",
+    "allCoursesLink": "My Courses",
+    "myCoursesTitle": "My Courses",
+    "tabsLabel": "My courses tabs",
+    "tabs": {
+      "all": "All",
+      "in-progress": "In progress",
+      "completed": "Completed",
+      "saved": "Saved"
+    },
+    "completedBadge": "Completed",
+    "resumeButton": "Resume",
+    "noCourses": "Nothing here yet.",
+    "wishlistEmpty": "No saved courses yet — save courses from the catalog to find them here.",
+    "saveCourse": "Save",
+    "savedLabel": "Saved",
+    "removeSaved": "Remove from saved courses",
+    "playerTitle": "Now learning",
+    "curriculumLabel": "Course curriculum",
+    "sectionHeading": "Section {index}: {title}",
+    "sectionProgress": "{done}/{total} done",
+    "lessonType": {
+      "VIDEO": "Video lesson",
+      "TEXT": "Reading",
+      "RESOURCE": "Resource",
+      "EXTERNAL": "External link",
+      "QUIZ": "Quiz"
+    },
+    "externalLessonHint": "This lesson lives on an external site.",
+    "openExternal": "Open resource",
+    "resourcesHeading": "Lesson resources",
+    "markComplete": "Mark complete",
+    "alreadyCompleted": "Completed",
+    "completedLessonBadge": "Completed",
+    "bookmark": "Bookmark",
+    "bookmarked": "Bookmarked",
+    "previousLesson": "Previous",
+    "notesHeading": "My notes",
+    "notePlaceholder": "Write a note for this lesson…",
+    "addNote": "Add note",
+    "noteError": "Note could not be saved (empty or too long).",
+    "deleteNote": "Delete note",
+    "noNotes": "No notes yet for this lesson."
   }
 }
