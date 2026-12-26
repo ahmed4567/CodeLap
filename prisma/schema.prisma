@@ -58,6 +58,34 @@ enum ResourceKind {
   LINK
 }
 
+enum EnrollmentStatus {
+  ACTIVE
+  COMPLETED
+}
+
+// ---------------------------------------------------------------------------
+// Enrollment & progress (Phases 2–3) — APP_SPEC §7.4, DATABASE_SCHEMA.md §2
+// ---------------------------------------------------------------------------
+
+model Enrollment {
+  id          String           @id @default(cuid())
+  userId      String
+  courseId    String
+  status      EnrollmentStatus @default(ACTIVE)
+  enrolledAt  DateTime         @default(now())
+  completedAt DateTime?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@index([userId])
+  @@index([courseId])
+  @@map("enrollments")
+}
+
 model Category {
   id          String   @id @default(cuid())
   name        String
@@ -77,8 +105,11 @@ model Category {
 model Course {
   id               String            @id @default(cuid())
   title            String
+  slug             String            @unique
   shortDescription String
   description      String
+  objectives       String[]          @default([])
+  prerequisites    String[]          @default([])
   thumbnail        String?
   categoryId       String
   instructorName   String
@@ -95,8 +126,9 @@ model Course {
   createdAt        DateTime          @default(now())
   updatedAt        DateTime          @updatedAt
 
-  category Category        @relation(fields: [categoryId], references: [id])
-  sections CourseSection[]
+  category   Category        @relation(fields: [categoryId], references: [id])
+  sections   CourseSection[]
+  enrollments Enrollment[]
 
   @@index([categoryId])
   @@index([status])
@@ -171,6 +203,7 @@ model User {
   profile  UserProfile?
   accounts Account[]
   sessions Session[]
+  enrollments Enrollment[]
 
   @@index([role])
   @@index([status])
