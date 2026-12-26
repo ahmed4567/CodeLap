@@ -15,10 +15,7 @@ export async function SiteHeader() {
   return (
     <header className="bg-background/90 sticky top-0 z-40 border-b backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6">
-        <MobileNav
-          isAuthenticated={Boolean(user)}
-          userName={user?.name ?? null}
-        />
+        <MobileNav isAuthenticated={Boolean(user)} userName={user?.name ?? null} />
         <Link href="/" className="text-lg font-semibold tracking-tight">
           {t("Common.appName")}
         </Link>
@@ -44,13 +41,11 @@ export async function SiteHeader() {
                   {user.name}
                 </span>
               )}
+              <Button asChild variant="ghost" size="sm" className="hidden md:inline-flex">
+                <Link href="/dashboard">{t("Nav.dashboard")}</Link>
+              </Button>
               <form action={signOutAction}>
-                <Button
-                  type="submit"
-                  variant="ghost"
-                  size="sm"
-                  className="hidden md:inline-flex"
-                >
+                <Button type="submit" variant="ghost" size="sm" className="hidden md:inline-flex">
                   {t("Nav.signOut")}
                 </Button>
               </form>

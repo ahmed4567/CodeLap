@@ -19,7 +19,8 @@
     "about": "من نحن",
     "login": "تسجيل الدخول",
     "signUp": "إنشاء حساب",
-    "signOut": "تسجيل الخروج"
+    "signOut": "تسجيل الخروج",
+    "dashboard": "لوحتي"
   },
   "Footer": {
     "tagline": "تعلّم مهارات عملية بالسرعة التي تناسبك.",
@@ -162,5 +163,63 @@
       "ACTIVE": "مسجل — ابدأ التعلم من لوحتك.",
       "COMPLETED": "أكملت الدورة — مبروك!"
     }
+  },
+  "Student": {
+    "welcome": "مرحبًا بعودتك، {name}",
+    "subtitle": "هذا ما توقف عنده.",
+    "statEnrolled": "مسجل بها",
+    "statInProgress": "قيد التعلم",
+    "statCompleted": "مكتملة",
+    "statHours": "ساعات التعلم",
+    "statBookmarks": "الإشارات المرجعية",
+    "statNotes": "الملاحظات",
+    "continueHeading": "واصل التعلم",
+    "continueEmpty": "لم تسجل في أي دورة بعد — تصفح الدورات للبدء.",
+    "nextLesson": "الدرس التالي",
+    "progressLabel": "تقدم الدورة",
+    "progressPercent": "{percent}% مكتمل",
+    "continueButton": "متابعة",
+    "allCoursesLink": "دوراتي",
+    "myCoursesTitle": "دوراتي",
+    "tabsLabel": "تبويبات دوراتي",
+    "tabs": {
+      "all": "الكل",
+      "in-progress": "قيد التعلم",
+      "completed": "المكتملة",
+      "saved": "المحفوظة"
+    },
+    "completedBadge": "مكتملة",
+    "resumeButton": "استئناف",
+    "noCourses": "لا شيء هنا بعد.",
+    "wishlistEmpty": "لا دورات محفوظة بعد — احفظ الدورات من الدليل لنجدها هنا.",
+    "saveCourse": "حفظ",
+    "savedLabel": "محفوظة",
+    "removeSaved": "إزالة من المحفوظات",
+    "playerTitle": "جارٍ التعلم",
+    "curriculumLabel": "محتوى الدورة",
+    "sectionHeading": "القسم {index}: {title}",
+    "sectionProgress": "{done}/{total} مكتمل",
+    "lessonType": {
+      "VIDEO": "درس فيديو",
+      "TEXT": "قراءة",
+      "RESOURCE": "مورد",
+      "EXTERNAL": "رابط خارجي",
+      "QUIZ": "اختبار"
+    },
+    "externalLessonHint": "هذا الدرس على موقع خارجي.",
+    "openExternal": "فتح المورد",
+    "resourcesHeading": "موارد الدرس",
+    "markComplete": "وضع علامة مكتمل",
+    "alreadyCompleted": "مكتمل",
+    "completedLessonBadge": "مكتمل",
+    "bookmark": "إشارة مرجعية",
+    "bookmarked": "مُشار إليه",
+    "previousLesson": "السابق",
+    "notesHeading": "ملاحظاتي",
+    "notePlaceholder": "اكتب ملاحظة لهذا الدرس…",
+    "addNote": "إضافة ملاحظة",
+    "noteError": "لم يمكن حفظ الملاحظة (فارغة أو طويلة جدًا).",
+    "deleteNote": "حذف الملاحظة",
+    "noNotes": "لا ملاحظات بعد لهذا الدرس."
   }
 }
