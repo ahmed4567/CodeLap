@@ -1,4 +1,4 @@
-// CreateEnum
+-- CreateEnum
 CREATE TYPE "PlanInterval" AS ENUM ('MONTHLY', 'ANNUAL');
 
 -- CreateTable
