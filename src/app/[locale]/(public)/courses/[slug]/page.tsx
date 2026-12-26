@@ -11,6 +11,8 @@ import { EnrollButton } from "@/components/catalog/enroll-button";
 import { formatPrice } from "@/components/catalog/course-card";
 import { getCourseBySlug, getEnrollment } from "@/lib/catalog";
 import { getSessionUser } from "@/lib/guards";
+import { isCourseSaved } from "@/lib/learning";
+import { SaveCourseButton } from "@/components/student/my-courses-tabs";
 
 interface CoursePageProps {
   params: Promise<{ locale: string; slug: string }>;
@@ -49,7 +51,10 @@ export default async function CoursePage({ params, searchParams }: CoursePagePro
   if (!course) notFound();
 
   const user = await getSessionUser();
-  const enrollment = user ? await getEnrollment(user.id, course.id) : null;
+  const [enrollment, saved] = await Promise.all([
+    user ? getEnrollment(user.id, course.id) : Promise.resolve(null),
+    user ? isCourseSaved(user.id, course.id) : Promise.resolve(false),
+  ]);
   const enrolled = Boolean(enrollment);
 
   const { enrollError } = await searchParams;
@@ -202,6 +207,13 @@ export default async function CoursePage({ params, searchParams }: CoursePagePro
                 enrolled={enrolled}
                 signedIn={Boolean(user)}
               />
+              {!enrolled ? (
+                <SaveCourseButton
+                  courseId={course.id}
+                  initiallySaved={saved}
+                  signedIn={Boolean(user)}
+                />
+              ) : null}
               {enrollment ? (
                 <p className="text-muted-foreground text-xs" data-testid="enrollment-state">
                   {t(`enrollmentStatus.${enrollment.status}`)}
