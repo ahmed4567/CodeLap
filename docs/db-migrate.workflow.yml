@@ -1,0 +1,49 @@
+# MOVE THIS FILE to .github/workflows/db-migrate.yml
+# (GitHub App integration lacks the "Workflows" permission to write
+# .github/workflows/ directly, so it is staged here. Moving it in the
+# GitHub web UI takes ~20 seconds: open this file in the branch, click
+# the pencil, the path is editable at the top — change it to
+# .github/workflows/db-migrate.yml and commit.)
+
+name: DB Migrate &amp; Seed
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "prisma/**"
+      - ".github/workflows/db-migrate.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: db-migrate
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    name: Apply Prisma migrations and seed
+    runs-on: ubuntu-latest
+    env:
+      # Session pooler URL (pooler host, port 5432) from the Supabase
+      # "Connect" dialog. Works for both migrations (via prisma.config.ts,
+      # which reads DIRECT_URL) and the seed script (reads DATABASE_URL).
+      DIRECT_URL: ${{ secrets.SUPABASE_DB_URL }}
+      DATABASE_URL: ${{ secrets.SUPABASE_DB_URL }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Apply migrations
+        run: npx prisma migrate deploy
+
+      - name: Seed database (idempotent upserts)
+        run: npm run db:seed
