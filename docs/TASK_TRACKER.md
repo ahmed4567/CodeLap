@@ -56,12 +56,12 @@ Priorities: **P0** = MVP critical path · **P1** = required for MVP · **P2** = 
 
 | ID    | Task                                                                                                                                  | Pri | Depends      | Status      | Acceptance criteria                                                                |
 | ----- | ------------------------------------------------------------------------------------------------------------------------------------- | --- | ------------ | ----------- | ---------------------------------------------------------------------------------- |
-| P2-01 | Course-domain DB models: Category, Course, CourseSection, Lesson, LessonResource + migration                                          | P0  | P1-06        | COMPLETED  | Normalized per DATABASE_SCHEMA.md; FKs, unique constraints, indexes                |
+| P2-01 | Course-domain DB models: Category, Course, CourseSection, Lesson, LessonResource + migration                                          | P0  | P1-06        | COMPLETED   | Normalized per DATABASE_SCHEMA.md; FKs, unique constraints, indexes                |
 | P2-02 | Catalog page: server-rendered listing + pagination                                                                                    | P0  | P2-01        | NOT_STARTED | Guests browse published courses; paginated; cached public content                  |
 | P2-03 | Catalog search + filters (category, level, duration, rating, price, language) + sorting (popular, rating, newest, recommended, price) | P0  | P2-02        | NOT_STARTED | Search by title/keyword/instructor/category; filters combine; all sort orders work |
 | P2-04 | Course details page: curriculum preview, objectives, prerequisites, pricing, reviews summary                                          | P0  | P2-01        | NOT_STARTED | Guests see details + preview lessons only; protected lessons not exposed           |
 | P2-05 | Enrollment server action + access validation (free courses first; server-side only)                                                   | P0  | P2-01, P1-11 | NOT_STARTED | One enrollment per student per course; unauthenticated requests rejected           |
-| P2-06 | Demo content seed: categories + courses with sections/lessons                                                                         | P1  | P2-01        | COMPLETED  | Seed yields a browsable catalog for dev/demo                                       |
+| P2-06 | Demo content seed: categories + courses with sections/lessons                                                                         | P1  | P2-01        | COMPLETED   | Seed yields a browsable catalog for dev/demo                                       |
 
 ## Phase 3 — Learning Management
 
@@ -110,7 +110,7 @@ Priorities: **P0** = MVP critical path · **P1** = required for MVP · **P2** = 
 | P7-02 | Security review: authz matrix, rate limits, input validation, webhook verification, secrets     | P0  | —          | NOT_STARTED | Checklist passes; no high-severity findings     |
 | P7-03 | Performance + SEO: images, caching, lazy loading, metadata, sitemap, structured data            | P1  | —          | NOT_STARTED | Core Web Vitals acceptable on key pages         |
 | P7-04 | Production deployment: Vercel + Supabase prod, env vars, backups                                | P0  | —          | NOT_STARTED | Production smoke test passes                    |
-| P7-05 | Monitoring + final documentation                                                                                                | P1  | —          | NOT_STARTED | Error tracking + logs operational; docs current |
+| P7-05 | Monitoring + final documentation                                                                | P1  | —          | NOT_STARTED | Error tracking + logs operational; docs current |
 
 ## Phase 8 — Future Expansion (DEFERRED)
 
