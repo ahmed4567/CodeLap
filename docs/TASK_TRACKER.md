@@ -23,8 +23,8 @@ Priorities: **P0** = MVP critical path · **P1** = required for MVP · **P2** = 
 | --- | --- | --- | --- |
 | 1 | Foundation & Authentication | IN_PROGRESS | 13 / 15 |
 | 2 | Course Discovery | COMPLETED | 6 / 6 |
-| 3 | Learning Management | IN_PROGRESS | 5 / 5 |
-| 4 | Assessments & Certificates | NOT_STARTED | 0 / 4 |
+| 3 | Learning Management | COMPLETED | 5 / 5 |
+| 4 | Assessments & Certificates | IN_PROGRESS | 4 / 4 |
 | 5 | Monetization | NOT_STARTED | 0 / 5 |
 | 6 | Administration | NOT_STARTED | 0 / 5 |
 | 7 | Launch Preparation | NOT_STARTED | 0 / 5 |
@@ -67,20 +67,20 @@ Priorities: **P0** = MVP critical path · **P1** = required for MVP · **P2** = 
 
 | ID | Task | Pri | Depends | Status | Acceptance criteria |
 | --- | --- | --- | --- | --- | --- |
-| P3-01 | Student dashboard shell: protected `(student)` layout, stats cards, continue-learning | P0 | P1-11, P2-05 | IN_REVIEW | Guests redirected; enrolled/in-progress/completed counts shown |
-| P3-02 | Course player: video/text lessons, resources, prev/next navigation, sidebar curriculum | P0 | P3-01 | IN_REVIEW | Authorized students only; mobile-optimized; minimal distraction layout |
-| P3-03 | Progress tracking: lesson completion rules, video resume position, cross-device sync | P0 | P3-02 | IN_REVIEW | Progress persisted server-side; resume works across sessions |
-| P3-04 | Bookmarks & notes: per-lesson bookmarks, timestamps, notes | P1 | P3-02 | IN_REVIEW | Private to the owning student |
-| P3-05 | My Courses tabs (all / in progress / completed / saved) + wishlist | P1 | P3-01 | IN_REVIEW | Saved courses persist; tabs filter correctly |
+| P3-01 | Student dashboard shell: protected `(student)` layout, stats cards, continue-learning | P0 | P1-11, P2-05 | COMPLETED | Guests redirected; enrolled/in-progress/completed counts shown |
+| P3-02 | Course player: video/text lessons, resources, prev/next navigation, sidebar curriculum | P0 | P3-01 | COMPLETED | Authorized students only; mobile-optimized; minimal distraction layout |
+| P3-03 | Progress tracking: lesson completion rules, video resume position, cross-device sync | P0 | P3-02 | COMPLETED | Progress persisted server-side; resume works across sessions |
+| P3-04 | Bookmarks & notes: per-lesson bookmarks, timestamps, notes | P1 | P3-02 | COMPLETED | Private to the owning student |
+| P3-05 | My Courses tabs (all / in progress / completed / saved) + wishlist | P1 | P3-01 | COMPLETED | Saved courses persist; tabs filter correctly |
 
 ## Phase 4 — Assessments & Certificates
 
 | ID | Task | Pri | Depends | Status | Acceptance criteria |
 | --- | --- | --- | --- | --- | --- |
-| P4-01 | Quiz engine: MCQ, true/false, multi-select, short answer; config for pass score, time limit, attempts, randomization | P0 | P2-01 | NOT_STARTED | All 4 question types scored; config enforced server-side |
-| P4-02 | Quiz attempts + results UI: score, pass/fail, explanations, retry rules | P0 | P4-01 | NOT_STARTED | Attempts limited per config; results persisted with answers |
-| P4-03 | Course completion rules engine: mandatory lessons, required quizzes, minimum score | P0 | P4-02, P3-03 | NOT_STARTED | Completion evaluated server-side only |
-| P4-04 | Certificates: eligibility validation, unique ID, PDF with QR, verification URL + page | P0 | P4-03 | NOT_STARTED | Issued only after completion; IDs unique; verification page resolves |
+| P4-01 | Quiz engine: MCQ, true/false, multi-select, short answer; config for pass score, time limit, attempts, randomization | P0 | P2-01 | IN_REVIEW | All 4 question types scored; config enforced server-side |
+| P4-02 | Quiz attempts + results UI: score, pass/fail, explanations, retry rules | P0 | P4-01 | IN_REVIEW | Attempts limited per config; results persisted with answers |
+| P4-03 | Course completion rules engine: mandatory lessons, required quizzes, minimum score | P0 | P4-02, P3-03 | IN_REVIEW | Completion evaluated server-side only |
+| P4-04 | Certificates: eligibility validation, unique ID, PDF with QR, verification URL + page | P0 | P4-03 | IN_REVIEW | Issued only after completion; IDs unique; verification page resolves |
 
 ## Phase 5 — Monetization
 
@@ -137,3 +137,6 @@ Multi-instructor marketplace, instructor dashboards, AI tutor, personalized reco
 - 2026-12-26 — Phase 2 catalog UI implemented on branch `feat/phase2-catalog-ui` (PR #4): catalog page at `/[locale]/courses` (server-rendered listing, pagination, cached public content via `unstable_cache` 60s), search + filters (category/level/duration/rating/price/language) + 5 sort orders via validated URL query params (no-JS GET form, shareable URLs), course details page at `/[locale]/courses/[slug]` (objectives, prerequisites, curriculum with preview-only access for guests, instructor card, price + enrollment panel), enrollment server action with server-side auth/status/PUBLISHED/FREE checks + unique(userId, courseId) one-enrollment rule + P2002->already_enrolled + rate limiting. Schema additions: courses.slug (unique, backfill migration), objectives/prerequisites string[], enrollments table + EnrollmentStatus enum (migration `20261226080000_catalog_discovery`). Demo catalog enriched with objectives/prerequisites for all 6 courses. 58/58 unit tests, `tsc --noEmit`, `eslint .`, `next build` all clean; runtime smoke-verified against live PostgreSQL 19 (catalog/filters/sorting/details/404/Arabic-RTL/login/enrolled views, plus DB-level enrollment integrity checks). P2-01/P2-06 set COMPLETED (PR #2 merged); P2-02..P2-05 set IN_REVIEW.
 - 2026-12-26 — PR #4 merged into `main` (merge commit `631c1a9`); Phase 2 — Course Discovery is complete on main. P2-02..P2-05 set COMPLETED.
 - 2026-12-26 — Phase 3 implemented on branch `feat/phase3-learning` (PR #5): protected `(student)` layout (requireAuthOrRedirect), dashboard with 6 stats cards + continue-learning list, course player at `/learn/[slug]/[lessonId]` (video/TEXT/EXTERNAL lessons, resources, prev/next, sidebar curriculum with per-section completion, video resume via throttled position saves), lesson completion + all-lessons-done→enrollment COMPLETED transition, per-lesson bookmarks + notes (private, author-only deletes), My Courses tabs (all/in-progress/completed/saved) + wishlist with save/unsave from the course details page. Schema additions in migration `20261226101500_learning_engagement`: lesson_progress (enrollmentId+lessonId unique), bookmarks (userId+lessonId unique), learning_notes, wishlist_items (userId+courseId unique). 58/58 unit tests, `tsc --noEmit`, `eslint .`, `next build` clean; runtime smoke-verified over HTTP against live PostgreSQL 19 (guest redirect, dashboard stats, player, guest player redirect, tabs, Arabic RTL) plus 12 DB-level integration checks (progress idempotency, uniqueness rules, completion transition). P3-01..P3-05 set IN_REVIEW.
+- 2026-12-26 — PR #5 and PR #6 merged into `main`; Phase 3 — Learning Management is complete on main. P3-01..P3-05 set COMPLETED.
+- 2026-12-26 — Phase 4 data layer merged early by the owner as PR #8 (Quiz, QuizQuestion, QuizAttempt, Certificate models + QuestionType enum; migration `20261226145830_assessment_certificates`) — taken from the first commit of `feat/phase4-assessments` while the rest of the phase was still being pushed; run `prisma migrate deploy` against Supabase for the new tables.
+- 2026-12-26 — Phase 4 — Assessments & Certificates implemented on the remainder of `feat/phase4-assessments` (follow-up PR): quiz engine with all 4 question types graded server-side (`quiz-scoring.ts`; sanitized question shape never exposes correct answers to the client; 11 unit tests), quiz attempts with server-enforced attempt limits and time limit (startedAt recorded server-side; expired attempts recorded as zero-score), quiz runner UI in the course player for QUIZ lessons (countdown timer with auto-submit, results with per-question review + explanations, retry while attempts remain), demo quizzes for all 6 courses (22 questions across all 4 types, incl. the Arabic course's quiz) seeded idempotently with stale-row cleanup, completion rules engine (`completion.ts`, 9 tests: mandatory lessons + all quizzes passed + optional minimum average score) wired into lesson completion and quiz submission — QUIZ lessons complete only by passing, certificates issue only after completion with unique `CL-` verification ids and idempotent issuance (race-safe via unique indexes), dashboard certificates list + count stat, public verification page `/[locale]/verify/[code]`, and certificate PDF with QR code (Arabic names render through Noto Naskh Arabic registered from a public CDN; react-pdf kept external via `serverExternalPackages` to survive the RSC react-server condition). 86/86 unit tests, `tsc --noEmit`, `eslint .`, `next build` clean; E2E verified against live PostgreSQL 18 over HTTP (completion blocked while quiz unpassed → passed quiz → enrollment COMPLETED + certificate issued → idempotent re-run; verification pages en/ar + PDF route + 404s). P4-01..P4-04 set IN_REVIEW.
