@@ -385,7 +385,7 @@ model LessonResource {
   id        String       @id @default(cuid())
   lessonId  String
   title     String
-  url      String
+  url       String
   kind      ResourceKind @default(LINK)
   createdAt DateTime     @default(now())
   updatedAt DateTime     @updatedAt
