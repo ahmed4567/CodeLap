@@ -147,6 +147,19 @@ describe("demo courses", () => {
       expect(previews.length).toBeGreaterThan(0);
     }
   });
+
+  it("declares objectives and prerequisites for the details page", () => {
+    for (const course of demoCourses) {
+      expect(course.objectives?.length ?? 0).toBeGreaterThan(0);
+      expect(course.prerequisites?.length ?? 0).toBeGreaterThan(0);
+      for (const objective of course.objectives ?? []) {
+        expect(objective.trim().length).toBeGreaterThan(3);
+      }
+      for (const prerequisite of course.prerequisites ?? []) {
+        expect(prerequisite.trim().length).toBeGreaterThan(3);
+      }
+    }
+  });
 });
 
 describe("demo id helpers", () => {

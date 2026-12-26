@@ -151,6 +151,9 @@ async function seedCatalog() {
 
     const courseFields = {
       title: course.title,
+      slug: course.slug,
+      objectives: course.objectives ?? [],
+      prerequisites: course.prerequisites ?? [],
       shortDescription: course.shortDescription,
       description: course.description,
       categoryId,

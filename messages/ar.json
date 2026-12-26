@@ -1,6 +1,13 @@
 {
-  "Common": { "appName": "كود لاب", "language": "اللغة", "switchLanguage": "تغيير اللغة" },
-  "Home": { "title": "تعلّم مهارات جديدة بطريقتك", "cta": "استكشف الدورات" },
+  "Common": {
+    "appName": "كود لاب",
+    "language": "اللغة",
+    "switchLanguage": "تغيير اللغة"
+  },
+  "Home": {
+    "title": "تعلّم مهارات جديدة بطريقتك",
+    "cta": "استكشف الدورات"
+  },
   "Nav": {
     "main": "التنقل الرئيسي",
     "menu": "القائمة",
@@ -66,5 +73,94 @@
     "password_too_long": "يجب ألا تتجاوز كلمة المرور ٧٢ حرفًا.",
     "password_mismatch": "كلمتا المرور غير متطابقتين.",
     "terms_required": "يجب الموافقة على الشروط للمتابعة."
+  },
+  "Catalog": {
+    "title": "استكشف الدورات",
+    "resultCount": "{count, plural, =0 {لا دورات} one {دورة واحدة} other {# دورة}}",
+    "searchPlaceholder": "ابحث في الدورات والمدرّبين والكلمات المفتاحية…",
+    "searchLabel": "بحث في الدورات",
+    "filterCategory": "تصفية حسب التصنيف",
+    "filterAllCategories": "كل التصنيفات",
+    "filterLevel": "تصفية حسب المستوى",
+    "filterAllLevels": "كل المستويات",
+    "filterDuration": "تصفية حسب المدة",
+    "filterAllDurations": "أي مدة",
+    "filterPrice": "تصفية حسب السعر",
+    "filterAllPrices": "أي سعر",
+    "filterRating": "تصفية حسب التقييم",
+    "filterAllRatings": "أي تقييم",
+    "filterLanguage": "تصفية حسب اللغة",
+    "filterAllLanguages": "كل اللغات",
+    "sortBy": "الترتيب",
+    "applyFilters": "تطبيق",
+    "clearFilters": "مسح",
+    "noResults": "لا توجد دورات مطابقة للفلاتر. جرّب مسحها.",
+    "priceFree": "مجاني",
+    "priceSubscription": "بالاشتراك",
+    "ratingValue": "{rating} / 5",
+    "ratingNone": "لا تقييمات بعد",
+    "durationHours": "{hours} ساعة",
+    "lessonCount": "{count, plural, one {درس واحد} other {# درس}}",
+    "enrolled": "مسجل",
+    "paginationLabel": "ترقيم الصفحات",
+    "previous": "السابق",
+    "next": "التالي",
+    "pageIndicator": "صفحة {page} من {pageCount}",
+    "levels": {
+      "BEGINNER": "مبتدئ",
+      "INTERMEDIATE": "متوسط",
+      "ADVANCED": "متقدم"
+    },
+    "durations": {
+      "short": "أقل من 3 ساعات",
+      "medium": "3–6 ساعات",
+      "long": "أكثر من 6 ساعات"
+    },
+    "prices": {
+      "free": "المجانية فقط",
+      "paid": "المدفوعة"
+    },
+    "sorts": {
+      "popular": "الأكثر شعبية",
+      "rating": "الأعلى تقييمًا",
+      "newest": "المضافة حديثًا",
+      "recommended": "الموصى بها",
+      "price-asc": "السعر: من الأقل للأعلى"
+    }
+  },
+  "CourseDetails": {
+    "aboutHeading": "عن هذه الدورة",
+    "objectivesHeading": "ماذا ستتعلم",
+    "prerequisitesHeading": "المتطلبات المسبقة",
+    "prerequisitesNone": "لا توجد متطلبات — الجميع مرحّب به.",
+    "curriculumHeading": "محتوى الدورة",
+    "previewHint": "{count, plural, one {درس واحد مجاني} other {# دروس مجانية}} للمعاينة.",
+    "previewLabel": "معاينة",
+    "lockedLesson": "درس مقفل — سجّل للوصول",
+    "sectionHeading": "القسم {index}: {title}",
+    "sectionLessonCount": "{count, plural, one {درس واحد} other {# دروس}}",
+    "instructorHeading": "مدرّبك",
+    "level": {
+      "BEGINNER": "مبتدئ",
+      "INTERMEDIATE": "متوسط",
+      "ADVANCED": "متقدم"
+    },
+    "priceFree": "مجاني",
+    "priceSubscription": "مضمّن مع الاشتراك",
+    "ratingValue": "{rating} / 5",
+    "ratingNone": "لا تقييمات بعد",
+    "durationHours": "{hours} ساعة من المحتوى",
+    "lessonCount": "{count, plural, one {درس واحد} other {# دروس}}",
+    "enrollButton": "سجّل الآن",
+    "enrolling": "جارٍ التسجيل…",
+    "enrolledLabel": "أنت مسجل",
+    "enrollSignInFirst": "سجّل الدخول للتسجيل",
+    "enrollPaidUnavailable": "متاح مع خطة مدفوعة (قريبًا)",
+    "enrollErrorRateLimited": "محاولات كثيرة. حاول مرة أخرى بعد قليل.",
+    "enrollNote": "تعلّم بسرعتك — التسجيل في هذه الدورة مجاني.",
+    "enrollmentStatus": {
+      "ACTIVE": "مسجل — ابدأ التعلم من لوحتك.",
+      "COMPLETED": "أكملت الدورة — مبروك!"
+    }
   }
 }

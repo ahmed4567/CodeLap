@@ -3,7 +3,7 @@ import { Redis } from "@upstash/redis";
 
 import { logger } from "@/lib/logger";
 
-type LimitName = "login" | "register" | "passwordReset";
+type LimitName = "login" | "register" | "passwordReset" | "enroll";
 
 interface LimitConfig {
   /** Max requests per window. */
@@ -16,6 +16,7 @@ const LIMITS: Record<LimitName, LimitConfig> = {
   login: { max: 10, windowSeconds: 5 * 60 },
   register: { max: 5, windowSeconds: 60 * 60 },
   passwordReset: { max: 5, windowSeconds: 60 * 60 },
+  enroll: { max: 20, windowSeconds: 5 * 60 },
 };
 
 const redis =
@@ -66,9 +67,7 @@ export async function checkRateLimit(
   if (!limiter) {
     if (!warnedNoRedis) {
       warnedNoRedis = true;
-      logger.warn(
-        "Rate limiting is disabled: UPSTASH_REDIS_REST_URL/TOKEN not configured",
-      );
+      logger.warn("Rate limiting is disabled: UPSTASH_REDIS_REST_URL/TOKEN not configured");
     }
     return { success: true, remaining: Number.POSITIVE_INFINITY };
   }
