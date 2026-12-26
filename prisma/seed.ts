@@ -15,6 +15,7 @@ import {
   demoResourceId,
   demoSectionId,
 } from "../src/lib/demo-catalog";
+import { demoPlans } from "../src/lib/demo-plans";
 
 const db = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
@@ -314,6 +315,35 @@ async function seedQuizzes() {
   console.log(`Seeded ${questionCount} quiz questions across the demo courses`);
 }
 
+/**
+ * Seeds the default subscription plans (P5-01). Upserts keyed on the stable
+ * `slug` keep the run idempotent; plans are admin-managed platform data,
+ * so — unlike demo catalog rows — unknown plan rows are never deleted.
+ */
+async function seedPlans() {
+  for (const plan of demoPlans) {
+    const planFields = {
+      slug: plan.slug,
+      name: plan.name,
+      description: plan.description ?? null,
+      interval: plan.interval,
+      price: plan.price,
+      currency: plan.currency,
+      features: plan.features,
+      isActive: plan.isActive,
+      orderIndex: plan.orderIndex,
+    };
+
+    await db.subscriptionPlan.upsert({
+      where: { slug: plan.slug },
+      update: planFields,
+      create: planFields,
+    });
+  }
+
+  console.log(`Seeded ${demoPlans.length} subscription plans`);
+}
+
 async function main() {
   for (const user of users) {
     const saved = await upsertUser(user);
@@ -324,6 +354,7 @@ async function main() {
   await seedCategories();
   await seedCatalog();
   await seedQuizzes();
+  await seedPlans();
 
   if (process.env.NODE_ENV === "production" && ADMIN_PASSWORD === "ChangeMe123!") {
     console.warn(
