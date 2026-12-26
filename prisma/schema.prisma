@@ -159,8 +159,8 @@ model QuizAttempt {
   answers       Json?
   startedAt     DateTime  @default(now())
   submittedAt   DateTime?
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
   quiz Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -384,7 +384,7 @@ model Lesson {
 model LessonResource {
   id        String       @id @default(cuid())
   lessonId  String
-  title    String
+  title     String
   url      String
   kind      ResourceKind @default(LINK)
   createdAt DateTime     @default(now())
