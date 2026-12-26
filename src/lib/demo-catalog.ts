@@ -55,6 +55,10 @@ export interface DemoCourse {
   title: string;
   shortDescription: string;
   description: string;
+  /** What students will be able to do after the course (course page). */
+  objectives?: string[];
+  /** Knowledge students are expected to have before starting. */
+  prerequisites?: string[];
   categorySlug: string;
   instructorName: string;
   instructorBio?: string;
@@ -158,6 +162,13 @@ export const demoCourses: DemoCourse[] = [
       "Frontend engineer and mentor with a decade of experience shipping web products.",
     level: "BEGINNER",
     language: "en",
+    objectives: [
+      "Set up and use a modern web development environment",
+      "Write semantic, accessible HTML pages from scratch",
+      "Build responsive layouts with Flexbox and CSS Grid",
+      "Ship a small portfolio project to the web",
+    ],
+    prerequisites: ["Basic computer literacy — no prior coding experience needed"],
     pricingModel: "FREE",
     status: "PUBLISHED",
     sections: [
@@ -308,6 +319,13 @@ export const demoCourses: DemoCourse[] = [
     instructorBio: "Product designer who has led design teams at two startups.",
     level: "BEGINNER",
     language: "en",
+    objectives: [
+      "Run the design thinking process from problem to prototype",
+      "Apply visual hierarchy, typography, and color to real interfaces",
+      "Prototype and test a flow in Figma",
+      "Give and receive structured design critique",
+    ],
+    prerequisites: ["No design background required — curiosity and a Figma free account"],
     pricingModel: "PREMIUM",
     price: 49,
     currency: "USD",
@@ -405,6 +423,13 @@ export const demoCourses: DemoCourse[] = [
     instructorBio: "Growth marketer managing seven-figure ad budgets.",
     level: "INTERMEDIATE",
     language: "en",
+    objectives: [
+      "Build a marketing measurement plan that ties spend to outcomes",
+      "Plan and launch social campaigns across organic and paid channels",
+      "Invest in SEO and content that compounds over time",
+      "Report results to stakeholders with confidence",
+    ],
+    prerequisites: ["Familiarity with social media platforms as a user"],
     pricingModel: "SUBSCRIPTION",
     status: "PUBLISHED",
     sections: [
@@ -500,6 +525,13 @@ export const demoCourses: DemoCourse[] = [
     instructorBio: "Data scientist and course author focused on applied analysis.",
     level: "INTERMEDIATE",
     language: "en",
+    objectives: [
+      "Write clean, idiomatic Python for data work",
+      "Run the pandas analysis workflow on real datasets",
+      "Create clear visualizations that answer a question",
+      "Complete a first end-to-end analysis project",
+    ],
+    prerequisites: ["Comfortable with spreadsheets and basic statistics"],
     pricingModel: "PREMIUM",
     price: 59,
     currency: "USD",
@@ -590,6 +622,13 @@ export const demoCourses: DemoCourse[] = [
     instructorBio: "مهندسة برمجيات ومدرّبة تقنيّة.",
     level: "BEGINNER",
     language: "ar",
+    objectives: [
+      "فهم طريقة تفكير الحاسوب وتنفيذ الأوامر",
+      "كتابة أول البرامج بلغة برمجة حقيقية",
+      "فهم المتغيرات والشروط والحلقات",
+      "بناء مشروع صغير تطبّق فيه كل ما تعلمته",
+    ],
+    prerequisites: ["لا تحتاج أي خبرة برمجية مسبقة — فقط حاسوب واتصال بالإنترنت"],
     pricingModel: "FREE",
     status: "PUBLISHED",
     sections: [
@@ -671,6 +710,13 @@ export const demoCourses: DemoCourse[] = [
     instructorBio: "Strategy consultant turned educator.",
     level: "ADVANCED",
     language: "en",
+    objectives: [
+      "Read the three financial statements and connect them",
+      "Evaluate a business model and its unit economics",
+      "Apply strategy frameworks to real decisions",
+      "Build a one-page strategy you can defend",
+    ],
+    prerequisites: ["Comfortable with basic arithmetic and business vocabulary"],
     pricingModel: "PREMIUM",
     price: 39,
     currency: "USD",
