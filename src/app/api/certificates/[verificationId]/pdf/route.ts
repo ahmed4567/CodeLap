@@ -2,14 +2,16 @@ import { NextResponse } from "next/server";
 
 import { getCertificateByVerificationId } from "@/lib/certificates";
 import { buildCertificatePdf } from "@/lib/pdf";
-import { env } from "@/lib/env";
+import { getEnv } from "@/lib/env";
 
 interface PdfRouteContext {
   params: Promise<{ verificationId: string }>;
 }
 
 function verificationUrl(verificationId: string): string {
-  const base = env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
+  // Resolved per request (lazy validation) so the module stays importable
+  // at build time without runtime env vars.
+  const base = getEnv().NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
   return `${base}/verify/${verificationId}`;
 }
 
