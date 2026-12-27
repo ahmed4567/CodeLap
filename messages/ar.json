@@ -331,7 +331,80 @@
     "recentEnrollmentsEmpty": "لا توجد تسجيلات بعد.",
     "nav": {
       "label": "التنقل في لوحة الإدارة",
-      "overview": "نظرة عامة"
+      "overview": "نظرة عامة",
+      "users": "المستخدمون"
+    },
+    "users": {
+      "title": "المستخدمون",
+      "resultCount": "{count, plural, zero {لا يوجد مستخدمون} one {مستخدم واحد} two {مستخدمان} few {# مستخدمين} many {# مستخدمًا} other {# مستخدم}}",
+      "searchPlaceholder": "ابحث بالاسم أو البريد الإلكتروني",
+      "searchLabel": "البحث في المستخدمين",
+      "filterRole": "الدور",
+      "allRoles": "كل الأدوار",
+      "filterStatus": "الحالة",
+      "allStatuses": "كل الحالات",
+      "sortBy": "الترتيب",
+      "roles": {
+        "STUDENT": "طالب",
+        "INSTRUCTOR": "مدرّس",
+        "ADMIN": "مدير"
+      },
+      "statuses": {
+        "ACTIVE": "نشط",
+        "SUSPENDED": "موقوف"
+      },
+      "sorts": {
+        "newest": "الأحدث",
+        "oldest": "الأقدم",
+        "name": "الاسم"
+      },
+      "applyFilters": "تطبيق",
+      "clearFilters": "مسح",
+      "colUser": "المستخدم",
+      "colRole": "الدور",
+      "colStatus": "الحالة",
+      "colJoined": "تاريخ الانضمام",
+      "colEnrollments": "التسجيلات",
+      "view": "عرض",
+      "you": "أنت",
+      "noResults": "لا يوجد مستخدمون مطابقون.",
+      "paginationLabel": "ترقيم صفحات المستخدمين",
+      "previous": "السابق",
+      "next": "التالي",
+      "pageIndicator": "صفحة {page} من {pageCount}",
+      "backToUsers": "العودة إلى المستخدمين",
+      "joined": "تاريخ الانضمام",
+      "preferredLocale": "اللغة المفضلة",
+      "verified": "بريد موثّق",
+      "notVerified": "بريد غير موثّق",
+      "statEnrollments": "التسجيلات",
+      "footCompleted": "مكتملة:",
+      "statCertificates": "الشهادات",
+      "statQuizAttempts": "محاولات الاختبارات",
+      "editHeading": "تعديل بيانات المستخدم",
+      "editNameLabel": "الاسم",
+      "editRoleLabel": "الدور",
+      "save": "حفظ التغييرات",
+      "saving": "جارٍ الحفظ…",
+      "savedOk": "تم الحفظ.",
+      "selfNote": "لا يمكن للمدير تعديل حسابه من هنا — استخدم إعدادات الحساب.",
+      "statusHeading": "حالة الحساب",
+      "statusHelp": "إيقاف الحساب يمنع صاحبه من الدخول فورًا (بما في ذلك الجلسات القائمة)؛ الاستعادة تُرجعه للعمل.",
+      "suspend": "إيقاف",
+      "suspending": "جارٍ الإيقاف…",
+      "restore": "استعادة",
+      "restoring": "جارٍ الاستعادة…",
+      "suspendedOk": "تم إيقاف الحساب.",
+      "restoredOk": "تمت الاستعادة.",
+      "errors": {
+        "unauthenticated": "يجب تسجيل الدخول بصلاحية مدير.",
+        "forbidden": "متاح للمديرين فقط.",
+        "not_found": "المستخدم غير موجود.",
+        "invalid_input": "بيانات غير صالحة.",
+        "self_target": "لا يمكن تنفيذ هذا الإجراء على حسابك الخاص.",
+        "last_admin": "مرفوض: سيصبح النظام بلا مدير نشط.",
+        "rate_limited": "عدد كبير من المحاولات — حاول لاحقًا."
+      }
     }
   }
 }
