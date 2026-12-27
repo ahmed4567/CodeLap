@@ -331,7 +331,80 @@
     "recentEnrollmentsEmpty": "No enrollments yet.",
     "nav": {
       "label": "Admin navigation",
-      "overview": "Overview"
+      "overview": "Overview",
+      "users": "Users"
+    },
+    "users": {
+      "title": "Users",
+      "resultCount": "{count, plural, one {# user} other {# users}}",
+      "searchPlaceholder": "Search by name or email",
+      "searchLabel": "Search users",
+      "filterRole": "Filter by role",
+      "allRoles": "All roles",
+      "filterStatus": "Filter by status",
+      "allStatuses": "All statuses",
+      "sortBy": "Sort",
+      "roles": {
+        "STUDENT": "Student",
+        "INSTRUCTOR": "Instructor",
+        "ADMIN": "Admin"
+      },
+      "statuses": {
+        "ACTIVE": "Active",
+        "SUSPENDED": "Suspended"
+      },
+      "sorts": {
+        "newest": "Newest",
+        "oldest": "Oldest",
+        "name": "Name"
+      },
+      "applyFilters": "Apply",
+      "clearFilters": "Clear",
+      "colUser": "User",
+      "colRole": "Role",
+      "colStatus": "Status",
+      "colJoined": "Joined",
+      "colEnrollments": "Enrollments",
+      "view": "View",
+      "you": "you",
+      "noResults": "No users match your search.",
+      "paginationLabel": "Users pagination",
+      "previous": "Previous",
+      "next": "Next",
+      "pageIndicator": "Page {page} of {pageCount}",
+      "backToUsers": "Back to users",
+      "joined": "Joined",
+      "preferredLocale": "Preferred language",
+      "verified": "Email verified",
+      "notVerified": "Email not verified",
+      "statEnrollments": "Enrollments",
+      "footCompleted": "Completed:",
+      "statCertificates": "Certificates",
+      "statQuizAttempts": "Quiz attempts",
+      "editHeading": "Edit user",
+      "editNameLabel": "Name",
+      "editRoleLabel": "Role",
+      "save": "Save changes",
+      "saving": "Saving…",
+      "savedOk": "Saved.",
+      "selfNote": "Admins can't edit their own account here — use account settings.",
+      "statusHeading": "Account status",
+      "statusHelp": "Suspension locks the user out immediately (existing sessions included); restoring brings the account back.",
+      "suspend": "Suspend",
+      "suspending": "Suspending…",
+      "restore": "Restore",
+      "restoring": "Restoring…",
+      "suspendedOk": "Account suspended.",
+      "restoredOk": "Account restored.",
+      "errors": {
+        "unauthenticated": "Please sign in as an administrator.",
+        "forbidden": "Administrator access only.",
+        "not_found": "User not found.",
+        "invalid_input": "Invalid input.",
+        "self_target": "You cannot perform this action on your own account.",
+        "last_admin": "Rejected: this would leave the platform without an active administrator.",
+        "rate_limited": "Too many attempts — try again shortly."
+      }
     }
   }
 }
