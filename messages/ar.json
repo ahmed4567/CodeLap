@@ -20,7 +20,8 @@
     "login": "تسجيل الدخول",
     "signUp": "إنشاء حساب",
     "signOut": "تسجيل الخروج",
-    "dashboard": "لوحتي"
+    "dashboard": "لوحتي",
+    "admin": "الإدارة"
   },
   "Footer": {
     "tagline": "تعلّم مهارات عملية بالسرعة التي تناسبك.",
@@ -284,5 +285,53 @@
     "cta": "ابدأ الآن",
     "noPlans": "لا توجد خطط اشتراك متاحة حاليًا — يُرجى العودة لاحقًا.",
     "freeCoursesNote": "المقررات المجانية تبقى مجانية دائمًا دون اشتراك، ومقررات الشراء المفرد تُسعّر كل منها في صفحتها."
+  },
+  "Admin": {
+    "brand": "إدارة CodeLap",
+    "viewSite": "عرض الموقع",
+    "signOut": "تسجيل الخروج",
+    "title": "لوحة المدير",
+    "greeting": "{part} يا {name}",
+    "dayPart": {
+      "morning": "صباح الخير",
+      "afternoon": "نهارك سعيد",
+      "evening": "مساء الخير",
+      "night": "مساء الخير"
+    },
+    "statUsers": "إجمالي المستخدمين",
+    "statStudents": "الطلاب النشطون",
+    "statCourses": "إجمالي المقررات",
+    "statEnrollments": "إجمالي التسجيلات",
+    "statCompletions": "إكمال المقررات",
+    "statCertificates": "الشهادات الصادرة",
+    "statQuizAttempts": "محاولات الاختبارات",
+    "statRevenue": "الإيرادات",
+    "footActive": "النشطون:",
+    "footSuspended": "الموقوفون:",
+    "footAdmins": "المديرون:",
+    "footNewThisMonth": "الجدد هذا الشهر:",
+    "footPublished": "منشورة:",
+    "footDraft": "مسودات:",
+    "footArchived": "مؤرشفة:",
+    "footInProgress": "قيد التقدم:",
+    "footCompleted": "مكتملة:",
+    "footRate": "نسبة الإكمال:",
+    "footRevoked": "ملغاة:",
+    "footPassed": "ناجحة:",
+    "footSubscription": "الاشتراكات:",
+    "footThisMonth": "هذا الشهر:",
+    "revenueNote": "لا توجد مدفوعات مسجّلة بعد — تقرير الإيرادات يبدأ عند إطلاق بوابة الدفع (القرار D-01 معلّق على P5-02).",
+    "trendHeading": "التسجيلات عبر الزمن",
+    "trendSubtitle": "تسجيلات جديدة كل شهر، آخر 6 أشهر",
+    "trendAriaLabel": "مخطط خطي للتسجيلات الجديدة خلال الأشهر الستة الأخيرة",
+    "topCoursesHeading": "أعلى المقررات بالتسجيلات",
+    "topCoursesEmpty": "لا توجد تسجيلات بعد.",
+    "topCoursesCount": "تسجيل",
+    "recentEnrollmentsHeading": "أحدث التسجيلات",
+    "recentEnrollmentsEmpty": "لا توجد تسجيلات بعد.",
+    "nav": {
+      "label": "التنقل في لوحة الإدارة",
+      "overview": "نظرة عامة"
+    }
   }
 }
