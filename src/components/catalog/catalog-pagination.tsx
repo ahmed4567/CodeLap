@@ -12,10 +12,14 @@ export interface CatalogPaginationProps {
   pageCount: number;
 }
 
-function pageHref(locale: string, query: CatalogQuery, page: number): string {
+function pageHref(query: CatalogQuery, page: number): string {
   const params = catalogQueryToParams({ ...query, page });
   const qs = params.toString();
-  return qs ? `/${locale}/courses?${qs}` : `/${locale}/courses`;
+  // Unlocalized on purpose: the i18n Link adds the active locale prefix
+  // itself — a pre-localized href doubles it into /en/en/… (404). Found
+  // while E2E-testing the P6-02 users pagination, which mirrors this
+  // component; HTTP-only smoke never caught it because it never clicked.
+  return qs ? `/courses?${qs}` : `/courses`;
 }
 
 /** Server-rendered pagination for the catalog (P2-02). */
@@ -39,7 +43,7 @@ export async function CatalogPagination({
     >
       {hasPrev ? (
         <Button variant="outline" size="sm" asChild>
-          <Link href={pageHref(locale, query, page - 1)} rel="prev">
+          <Link href={pageHref(query, page - 1)} rel="prev">
             <ChevronLeft aria-hidden className="h-4 w-4 rtl:rotate-180" />
             {t("previous")}
           </Link>
@@ -57,7 +61,7 @@ export async function CatalogPagination({
 
       {hasNext ? (
         <Button variant="outline" size="sm" asChild>
-          <Link href={pageHref(locale, query, page + 1)} rel="next">
+          <Link href={pageHref(query, page + 1)} rel="next">
             {t("next")}
             <ChevronRight aria-hidden className="h-4 w-4 rtl:rotate-180" />
           </Link>

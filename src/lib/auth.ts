@@ -55,11 +55,31 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     }),
   ],
   callbacks: {
-    jwt({ token, user }) {
+    async jwt({ token, user }) {
       if (user) {
         token.id = user.id;
         token.role = user.role;
         token.status = user.status;
+        return token;
+      }
+      // P6-02: re-validate role/status on every request (the JWT callback
+      // runs each time the session cookie is decoded, not just at sign-in),
+      // so admin suspensions, restores, and role changes take effect for
+      // existing sessions immediately instead of living in the token until
+      // expiry. A deleted user keeps a session shape that every guard
+      // rejects — equivalent to being signed out.
+      if (typeof token.id === "string" && token.id.length > 0) {
+        const current = await db.user.findUnique({
+          where: { id: token.id },
+          select: { name: true, role: true, status: true },
+        });
+        if (!current) {
+          token.status = "SUSPENDED";
+        } else {
+          token.name = current.name;
+          token.role = current.role;
+          token.status = current.status;
+        }
       }
       return token;
     },

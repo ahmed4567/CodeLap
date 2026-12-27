@@ -3,7 +3,14 @@ import { Redis } from "@upstash/redis";
 
 import { logger } from "@/lib/logger";
 
-type LimitName = "login" | "register" | "passwordReset" | "enroll" | "progress" | "quiz";
+type LimitName =
+  | "login"
+  | "register"
+  | "passwordReset"
+  | "enroll"
+  | "progress"
+  | "quiz"
+  | "adminUsers";
 
 interface LimitConfig {
   /** Max requests per window. */
@@ -19,6 +26,7 @@ const LIMITS: Record<LimitName, LimitConfig> = {
   enroll: { max: 20, windowSeconds: 5 * 60 },
   progress: { max: 120, windowSeconds: 60 },
   quiz: { max: 30, windowSeconds: 5 * 60 },
+  adminUsers: { max: 30, windowSeconds: 5 * 60 },
 };
 
 const redis =

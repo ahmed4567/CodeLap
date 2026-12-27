@@ -3,4 +3,7 @@
  * the overview ships with the layout; P6-02 (users), P6-03 (courses and
  * categories) and later sections extend this list with their routes.
  */
-export const adminNav = [{ key: "overview", href: "/admin", exact: true }] as const;
+export const adminNav = [
+  { key: "overview", href: "/admin", exact: true },
+  { key: "users", href: "/admin/users", exact: false },
+] as const;
