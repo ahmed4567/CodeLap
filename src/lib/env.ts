@@ -20,11 +20,32 @@ const schema = z.object({
   ADMIN_PASSWORD: z.string().optional(),
 });
 
-const parsed = schema.safeParse(process.env);
+export type Env = z.infer<typeof schema>;
 
-if (!parsed.success) {
-  const fields = Object.keys(parsed.error.flatten().fieldErrors).join(", ");
-  throw new Error(`Invalid or missing environment variables: ${fields}`);
+let cached: Env | null = null;
+
+/**
+ * Parse and validate environment variables on first call and cache the
+ * result.
+ *
+ * Validation deliberately does not run at module-evaluation time: `next
+ * build` imports route and page modules while collecting page data, so a
+ * throwing module would fail every build in an environment without runtime
+ * secrets (CI, Vercel build containers). Missing or invalid variables
+ * instead fail fast at the first place they are actually needed — the first
+ * database query, certificate PDF request, etc. — with the same error as
+ * before.
+ */
+export function getEnv(): Env {
+  if (cached) return cached;
+
+  const parsed = schema.safeParse(process.env);
+
+  if (!parsed.success) {
+    const fields = Object.keys(parsed.error.flatten().fieldErrors).join(", ");
+    throw new Error(`Invalid or missing environment variables: ${fields}`);
+  }
+
+  cached = parsed.data;
+  return cached;
 }
-
-export const env = parsed.data;
