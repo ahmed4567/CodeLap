@@ -269,5 +269,20 @@
     "issuedLabel": "Issued on",
     "idLabel": "Certificate ID",
     "downloadPdf": "Download PDF"
+  },
+  "Pricing": {
+    "title": "Simple pricing, serious learning",
+    "subtitle": "One subscription unlocks every subscription-eligible course on CodeLap. Pick the billing interval that suits you — switch or cancel anytime once checkout is live.",
+    "intervalMonthly": "Monthly",
+    "intervalAnnual": "Annual",
+    "billedMonthly": "Billed monthly",
+    "billedAnnually": "Billed annually",
+    "perMonth": "/month",
+    "perYear": "/year",
+    "savePercent": "Save {percent}%",
+    "effectiveMonthly": "{price} per month effectively",
+    "cta": "Get started",
+    "noPlans": "No subscription plans are available right now — please check back soon.",
+    "freeCoursesNote": "Free courses stay free forever — no subscription required. Premium single-purchase courses are priced individually on their course pages."
   }
 }

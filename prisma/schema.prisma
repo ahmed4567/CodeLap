@@ -190,6 +190,38 @@ model Certificate {
   @@map("certificates")
 }
 
+// ---------------------------------------------------------------------------
+// Monetization (Phase 5) — APP_SPEC §11, DATABASE_SCHEMA.md §2
+// ---------------------------------------------------------------------------
+
+enum PlanInterval {
+  MONTHLY
+  ANNUAL
+}
+
+model SubscriptionPlan {
+  id          String       @id @default(cuid())
+  /// Stable identifier used by the seed, pricing page, and (future) checkout.
+  slug        String       @unique
+  name        String
+  description String?
+  interval    PlanInterval
+  /// Price charged once per interval — server-side source of truth, never
+  /// trusted from the client (P5-01 acceptance criterion).
+  price       Decimal      @db.Decimal(10, 2)
+  currency    String       @default("USD")
+  /// Feature bullets rendered on the pricing page.
+  features    String[]     @default([])
+  isActive    Boolean      @default(true)
+  orderIndex  Int          @default(0)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([isActive])
+  @@index([orderIndex])
+  @@map("subscription_plans")
+}
+
 model LessonProgress {
   id                   String    @id @default(cuid())
   enrollmentId         String
