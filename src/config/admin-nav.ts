@@ -1,0 +1,6 @@
+/**
+ * Admin area navigation (P6-01). Items are added as their pages land:
+ * the overview ships with the layout; P6-02 (users), P6-03 (courses and
+ * categories) and later sections extend this list with their routes.
+ */
+export const adminNav = [{ key: "overview", href: "/admin", exact: true }] as const;

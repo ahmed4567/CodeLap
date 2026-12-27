@@ -14,9 +14,10 @@ import { Link } from "@/i18n/navigation";
 interface MobileNavProps {
   isAuthenticated: boolean;
   userName: string | null;
+  isAdmin: boolean;
 }
 
-export function MobileNav({ isAuthenticated, userName }: MobileNavProps) {
+export function MobileNav({ isAuthenticated, userName, isAdmin }: MobileNavProps) {
   const t = useTranslations("Nav");
   const [open, setOpen] = useState(false);
 
@@ -54,19 +55,20 @@ export function MobileNav({ isAuthenticated, userName }: MobileNavProps) {
         </nav>
 
         <div className="mt-8 flex flex-col gap-3 px-4">
+          {isAdmin && (
+            <Link
+              href="/admin"
+              onClick={() => setOpen(false)}
+              className="rounded-lg bg-[#2925df] px-3 py-3 text-sm font-medium text-white transition-colors hover:bg-[#1714bd]"
+            >
+              {t("admin")}
+            </Link>
+          )}
           {isAuthenticated ? (
             <>
-              {userName && (
-                <p className="px-3 text-sm font-medium text-gray-800">
-                  {userName}
-                </p>
-              )}
+              {userName && <p className="px-3 text-sm font-medium text-gray-800">{userName}</p>}
               <form action={signOutAction}>
-                <Button
-                  type="submit"
-                  variant="outline"
-                  className="w-full rounded-full"
-                >
+                <Button type="submit" variant="outline" className="w-full rounded-full">
                   {t("signOut")}
                 </Button>
               </form>

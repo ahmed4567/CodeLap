@@ -15,7 +15,11 @@ export async function SiteHeader() {
   return (
     <header className="bg-background/90 sticky top-0 z-40 border-b backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6">
-        <MobileNav isAuthenticated={Boolean(user)} userName={user?.name ?? null} />
+        <MobileNav
+          isAuthenticated={Boolean(user)}
+          userName={user?.name ?? null}
+          isAdmin={user?.role === "ADMIN"}
+        />
         <Link href="/" className="text-lg font-semibold tracking-tight">
           {t("Common.appName")}
         </Link>
@@ -36,6 +40,11 @@ export async function SiteHeader() {
           <LocaleSwitcher />
           {user ? (
             <>
+              {user.role === "ADMIN" && (
+                <Button asChild variant="ghost" size="sm" className="hidden md:inline-flex">
+                  <Link href="/admin">{t("Nav.admin")}</Link>
+                </Button>
+              )}
               {user.name && (
                 <span className="text-muted-foreground hidden max-w-40 truncate text-sm font-medium md:inline">
                   {user.name}
