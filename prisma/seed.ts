@@ -25,6 +25,8 @@ const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? "admin@codelap.local";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? "ChangeMe123!";
 const STUDENT_EMAIL = process.env.STUDENT_EMAIL ?? "student@codelap.local";
 const STUDENT_PASSWORD = process.env.STUDENT_PASSWORD ?? "Learn456!";
+const INSTRUCTOR_EMAIL = process.env.INSTRUCTOR_EMAIL ?? "instructor@codelap.local";
+const INSTRUCTOR_PASSWORD = process.env.INSTRUCTOR_PASSWORD ?? "Teach789!";
 
 const BCRYPT_ROUNDS = 12;
 
@@ -34,12 +36,18 @@ const DEMO_PURCHASE_COURSE_SLUG = "ui-ux-design";
 interface SeedUser {
   email: string;
   name: string;
-  role: "ADMIN" | "STUDENT";
+  role: "ADMIN" | "INSTRUCTOR" | "STUDENT";
   password: string;
 }
 
 const users: SeedUser[] = [
   { email: ADMIN_EMAIL, name: "Platform Admin", role: "ADMIN", password: ADMIN_PASSWORD },
+  {
+    email: INSTRUCTOR_EMAIL,
+    name: "Demo Instructor",
+    role: "INSTRUCTOR",
+    password: INSTRUCTOR_PASSWORD,
+  },
   { email: STUDENT_EMAIL, name: "Demo Student", role: "STUDENT", password: STUDENT_PASSWORD },
 ];
 
