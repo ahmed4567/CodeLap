@@ -334,7 +334,9 @@
       "users": "المستخدمون",
       "enrollments": "التسجيلات",
       "courses": "الدورات",
-      "categories": "التصنيفات"
+      "categories": "التصنيفات",
+      "reviews": "المراجعات",
+      "announcements": "الإعلانات"
     },
     "users": {
       "title": "المستخدمون",
@@ -739,6 +741,143 @@
         "category_in_use": "ما تزال هناك دورات معينة لهذا التصنيف.",
         "rate_limited": "محاولات كثيرة — حاول مجددًا بعد قليل."
       }
+    },
+    "reviews": {
+      "title": "المراجعات",
+      "subtitle": "مراجعات المتعلمين تنتظر الاعتماد هنا — اعتمدها لتُنشر.",
+      "resultCount": "{count, plural, =0 {لا مراجعات} zero {لا مراجعات} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} many {# مراجعةً} other {# مراجعة}}",
+      "searchPlaceholder": "ابحث بالدورة أو اسم المراجع أو بريده…",
+      "searchLabel": "البحث في المراجعات",
+      "filterStatus": "تصفية بالحالة",
+      "allStatuses": "كل الحالات",
+      "sortBy": "الترتيب",
+      "sorts": {
+        "newest": "الأحدث أولاً",
+        "oldest": "الأقدم أولاً",
+        "rating": "الأعلى تقييماً"
+      },
+      "applyFilters": "تطبيق",
+      "clearFilters": "مسح",
+      "noResults": "لا توجد مراجعات مطابقة لهذه التصفيات.",
+      "colReviewer": "المراجع",
+      "colCourse": "الدورة",
+      "colRating": "التقييم",
+      "colReview": "المراجعة",
+      "colStatus": "الحالة",
+      "colActions": "القرار",
+      "statuses": {
+        "PENDING": "بانتظار المراجعة",
+        "APPROVED": "معتمدة",
+        "REJECTED": "مرفوضة"
+      },
+      "starsAria": "{count} من 5 نجوم",
+      "helpfulVotes": "{count, plural, =0 {لا تصويتات مفيدة} zero {لا تصويتات مفيدة} one {تصويت مفيد واحد} two {تصويتان مفيدان} few {# تصويتات مفيدة} many {# تصويتاً مفيداً} other {# تصويت مفيد}}",
+      "moderatedOn": "عولجت في {date}",
+      "approve": "اعتماد",
+      "approving": "جارٍ الاعتماد…",
+      "reject": "رفض",
+      "rejecting": "جارٍ الرفض…",
+      "delete": "حذف",
+      "deleting": "جارٍ الحذف…",
+      "deleteConfirm": "حذف هذه المراجعة؟ لا يمكن التراجع.",
+      "deleted": "تم حذف المراجعة.",
+      "decisionApplied": "تم {decision}.",
+      "errors": {
+        "unauthenticated": "انتهت جلستك — سجّل الدخول من جديد.",
+        "forbidden": "مطلوب صلاحية مسؤول.",
+        "not_found": "لم تعد هذه المراجعة موجودة.",
+        "invalid_input": "قرار غير صالح.",
+        "unchanged": "المراجعة تحمل هذه الحالة بالفعل.",
+        "rate_limited": "عدد كبير من الإجراءات — أعد المحاولة بعد قليل."
+      },
+      "paginationLabel": "تصفّح المراجعات",
+      "previous": "السابق",
+      "next": "التالي",
+      "pageIndicator": "صفحة {page} من {pageCount}"
+    },
+    "announcements": {
+      "title": "الإعلانات",
+      "subtitle": "بث أخبار المنصة لكل المتعلمين النشطين.",
+      "formTitle": "إعلان جديد",
+      "titleLabel": "العنوان",
+      "bodyLabel": "النص",
+      "bodyPlaceholder": "شارك الخبر مع متعلميك…",
+      "send": "إرسال الإعلان",
+      "sending": "جارٍ الإرسال…",
+      "sent": "أُرسل إلى {count, plural, zero {لا مستلم} one {مستلم واحد} two {مستلمَين} few {# مستلمين} many {# مستلماً} other {# مستلم}}.",
+      "errors": {
+        "unauthenticated": "انتهت جلستك — سجّل الدخول من جديد.",
+        "forbidden": "مطلوب صلاحية مسؤول.",
+        "invalid_input": "يجب أن يكون العنوان والنص 3 أحرف على الأقل.",
+        "rate_limited": "عدد كبير من الإعلانات — أعد المحاولة بعد قليل."
+      },
+      "recapHeading": "أحدث الإعلانات",
+      "recapEmpty": "لم تُرسل إعلانات بعد.",
+      "recapRecipients": "{count, plural, one {مستلم واحد} two {مستلمَين} few {# مستلمين} many {# مستلماً} other {# مستلم}}"
+    }
+  },
+  "Reviews": {
+    "heading": "{count, plural, =0 {المراجعات} zero {المراجعات} one {المراجعات · مراجعة واحدة} two {المراجعات · مراجعتان} few {المراجعات · # مراجعات} many {المراجعات · # مراجعةً} other {المراجعات · # مراجعة}}",
+    "empty": "لا مراجعات بعد — كن أول من يشارك تجربته.",
+    "starsAria": "{count} من 5 نجوم",
+    "helpful": "مفيدة",
+    "helpfulCount": "{count, plural, =0 {} one {· #} other {· #}}",
+    "helpfulAria": "تصنيف هذه المراجعة كمفيدة",
+    "helpfulVoted": "مفيدة · صوّتّ",
+    "writePrompt": "شارك تجربتك مع هذه الدورة:",
+    "editPrompt": "عدّل مراجعتك:",
+    "ratingLabel": "تقييمك",
+    "starLabel": "{count, plural, one {نجمة واحدة} two {نجمتان} few {# نجوم} many {# نجمةً} other {# نجمة}}",
+    "commentLabel": "مراجعتك",
+    "commentPlaceholder": "ما الذي أعجبك؟ وما الذي يمكن تحسينه؟",
+    "submit": "إرسال المراجعة",
+    "saving": "جارٍ الإرسال…",
+    "update": "تحديث المراجعة",
+    "submittedCreated": "شكراً لك! مراجعتك بانتظار الاعتماد.",
+    "submittedUpdated": "شكراً لك! مراجعتك المعدّلة بانتظار الاعتماد من جديد.",
+    "delete": "حذف مراجعتي",
+    "deleteConfirm": "حذف مراجعتك؟ لا يمكن التراجع.",
+    "deleted": "تم حذف مراجعتك.",
+    "ownStatus": {
+      "PENDING": "بانتظار المراجعة",
+      "APPROVED": "منشورة",
+      "REJECTED": "غير منشورة"
+    },
+    "ownNote": "مراجعة واحدة لكل دورة — التعديل يعيد الاعتماد.",
+    "errors": {
+      "unauthenticated": "سجّل الدخول لمراجعة هذه الدورة.",
+      "not_found": "لم تعد هذه الدورة أو المراجعة موجودة.",
+      "invalid_input": "اختر تقييماً بالنجوم واكتب تعليقاً.",
+      "not_enrolled": "يمكن للمتعلمين المسجّلين في الدورة فقط مراجعتها.",
+      "rate_limited": "عدد كبير من المحاولات — أعد المحاولة بعد قليل.",
+      "own_review": "لا يمكنك التصويت على مراجعتك.",
+      "not_approved": "المراجعات المنشورة فقط تقبل التصويت."
+    }
+  },
+  "Notifications": {
+    "title": "الإشعارات",
+    "unreadCount": "{count, plural, zero {لا غير مقروءة} one {غير مقروءة واحدة} two {غير مقروءة اثنتان} few {# غير مقروءة} many {# غير مقروءةً} other {# غير مقروءة}}",
+    "bellLabel": "الإشعارات",
+    "bellUnreadLabel": "{count, plural, zero {لا إشعارات غير مقروءة} one {إشعار واحد غير مقروء} two {إشعاران غير مقروءان} few {# إشعارات غير مقروءة} many {# إشعاراً غير مقروءاً} other {# إشعار غير مقروء}}",
+    "empty": "لا جديد لديك — كل شيء مقروء.",
+    "markRead": "تحديد كمقروء",
+    "markAllRead": "تحديد الكل كمقروء",
+    "goTo": "فتح",
+    "paginationLabel": "تصفّح الإشعارات",
+    "previous": "السابق",
+    "next": "التالي",
+    "pageIndicator": "صفحة {page} من {pageCount}",
+    "preferencesHeading": "تفضيلات البريد",
+    "preferencesNote": "الإشعارات داخل التطبيق تُحفظ دائماً؛ هذه المفاتيح تتحكم بالبريد فقط.",
+    "emailLabel": "إشعارات البريد الإلكتروني",
+    "announcementsLabel": "أبلغني ببريد عن إعلانات المنصة",
+    "savePreferences": "حفظ التفضيلات",
+    "savingPreferences": "جارٍ الحفظ…",
+    "preferencesSaved": "تم حفظ التفضيلات.",
+    "preferencesErrors": {
+      "unauthenticated": "سجّل الدخول من جديد.",
+      "invalid_input": "تفضيلات غير صالحة.",
+      "rate_limited": "عدد كبير من المحاولات — أعد المحاولة بعد قليل."
     }
   }
 }
