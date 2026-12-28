@@ -391,6 +391,111 @@ async function seedDemoPurchase() {
   console.log(`Seeded demo purchase: ${student.email} → ${course.slug}`);
 }
 
+/**
+ * Demo reviews + notifications (P6-05): an approved review with a helpful
+ * vote on the purchased course (with its rating aggregate maintained), a
+ * pending review in the moderation queue, and an enrollment-confirmation
+ * notification for the demo student. Deterministic ids + upserts, so
+ * re-running the seed is idempotent.
+ */
+async function seedDemoReviews() {
+  const student = await db.user.findUnique({ where: { email: STUDENT_EMAIL } });
+  const admin = await db.user.findUnique({ where: { email: ADMIN_EMAIL } });
+  const uxCourse = demoCourses.find((item) => item.slug === DEMO_PURCHASE_COURSE_SLUG);
+  const webCourse = demoCourses.find((item) => item.slug === "web-development");
+  if (!student || !admin || !uxCourse || !webCourse) return;
+
+  const uxReviewId = `demo-review-${uxCourse.slug}`;
+  const webReviewId = `demo-review-${webCourse.slug}`;
+
+  // The demo student's second (free) enrollment feeds the pending review.
+  await db.enrollment.upsert({
+    where: { id: `demo-enrollment-${webCourse.slug}` },
+    update: { userId: student.id, courseId: demoCourseId(webCourse.slug), status: "ACTIVE" },
+    create: {
+      id: `demo-enrollment-${webCourse.slug}`,
+      userId: student.id,
+      courseId: demoCourseId(webCourse.slug),
+      status: "ACTIVE",
+    },
+  });
+
+  // Approved review on the purchased course (already moderated by the admin).
+  await db.courseReview.upsert({
+    where: { id: uxReviewId },
+    update: {
+      rating: 5,
+      comment: "Excellent, practical course — the prototyping project alone was worth it.",
+      status: "APPROVED",
+      moderatedAt: new Date(),
+      moderatedById: admin.id,
+      helpfulCount: 1,
+    },
+    create: {
+      id: uxReviewId,
+      userId: student.id,
+      courseId: demoCourseId(uxCourse.slug),
+      rating: 5,
+      comment: "Excellent, practical course — the prototyping project alone was worth it.",
+      status: "APPROVED",
+      moderatedAt: new Date(),
+      moderatedById: admin.id,
+      helpfulCount: 1,
+    },
+  });
+
+  // One helpful vote from the admin — authors cannot vote for their own.
+  await db.reviewVote.upsert({
+    where: { userId_reviewId: { userId: admin.id, reviewId: uxReviewId } },
+    update: {},
+    create: { id: `demo-review-vote-${uxCourse.slug}`, userId: admin.id, reviewId: uxReviewId },
+  });
+
+  // Public rating aggregate for the approved set (one 5-star review).
+  await db.course.update({
+    where: { id: demoCourseId(uxCourse.slug) },
+    data: { ratingAverage: 5, ratingCount: 1 },
+  });
+
+  // Pending review: the moderation queue has something to work with.
+  await db.courseReview.upsert({
+    where: { id: webReviewId },
+    update: {
+      rating: 4,
+      comment: "Solid fundamentals — would love more CSS layout exercises.",
+      status: "PENDING",
+      moderatedAt: null,
+      moderatedById: null,
+    },
+    create: {
+      id: webReviewId,
+      userId: student.id,
+      courseId: demoCourseId(webCourse.slug),
+      rating: 4,
+      comment: "Solid fundamentals — would love more CSS layout exercises.",
+      status: "PENDING",
+    },
+  });
+
+  // One in-app notification so the notifications page has content in dev.
+  await db.notification.upsert({
+    where: { id: `demo-notification-${uxCourse.slug}` },
+    update: {
+      type: "ENROLLMENT_CONFIRMED",
+      params: { courseTitle: uxCourse.title, courseSlug: uxCourse.slug },
+      readAt: null,
+    },
+    create: {
+      id: `demo-notification-${uxCourse.slug}`,
+      userId: student.id,
+      type: "ENROLLMENT_CONFIRMED",
+      params: { courseTitle: uxCourse.title, courseSlug: uxCourse.slug },
+    },
+  });
+
+  console.log(`Seeded demo reviews: 1 approved (${uxCourse.slug}), 1 pending (${webCourse.slug})`);
+}
+
 async function main() {
   for (const user of users) {
     const saved = await upsertUser(user);
@@ -403,6 +508,7 @@ async function main() {
   await seedQuizzes();
   await seedPlans();
   await seedDemoPurchase();
+  await seedDemoReviews();
 
   if (process.env.NODE_ENV === "production" && ADMIN_PASSWORD === "ChangeMe123!") {
     console.warn(
