@@ -34,6 +34,7 @@ async function recomputeCourseRating(courseId: string, client: RatingClient = db
 
 export interface PublicReviewRow {
   id: string;
+  authorId: string;
   rating: number;
   comment: string;
   createdAt: Date;
@@ -58,12 +59,13 @@ export async function listPublishedReviews(
       createdAt: true,
       updatedAt: true,
       helpfulCount: true,
-      user: { select: { name: true } },
+      user: { select: { id: true, name: true } },
       votes: viewerId ? { where: { userId: viewerId }, select: { id: true } } : false,
     },
   });
   return reviews.map((review) => ({
     id: review.id,
+    authorId: review.user.id,
     rating: review.rating,
     comment: review.comment,
     createdAt: review.createdAt,
