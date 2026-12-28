@@ -3,6 +3,31 @@
 Notable changes to CodeLap, newest first. Task-level detail and per-PR
 histories live in `docs/TASK_TRACKER.md`.
 
+## 2026-12-29 — Reviews & notifications UI (P6-05); README test credentials
+
+- **Moderation queue `/[locale]/admin/reviews`** — the P6-05 backend
+  (merged as PR #18) gets its operator UI: search, status filter, sort, and
+  pagination round-trip through the URL; approve/reject are single-click
+  reversible decisions, delete takes a two-step confirm; every decision
+  recomputes the public rating and refreshes the catalog cache.
+- **Announcements `/[locale]/admin/announcements`** — an ADMIN composes a
+  title + body and broadcasts an in-app notification to every ACTIVE user
+  with announcements enabled; a recap lists the recent broadcasts with
+  recipient counts.
+- **Course-page reviews section** — APPROVED reviews render publicly with
+  the star display and a helpful-vote toggle (hidden for the review's
+  author); enrolled learners get their own-review block: status badge,
+  edit form (editing re-submits for moderation), and two-step delete.
+- **Notifications inbox `/[locale]/notifications` + header bell** — the
+  recipient's rows render in the viewer's locale at read time; per-item and
+  mark-all-read; email-preference toggles; the header shows the unread
+  count for every signed-in user.
+- **README test credentials** — the three roles (ADMIN / INSTRUCTOR /
+  STUDENT) in a credentials table with `.env` overrides; the seed now
+  creates the demo INSTRUCTOR user (instructor tools remain Phase 8 per
+  the owner's end-of-project instruction).
+- i18n for all of the above in English + Arabic (ICU plurals).
+
 ## 2026-12-28 — Admin course + category management (P6-03)
 
 - **Courses area `/[locale]/admin/courses`** — list with search

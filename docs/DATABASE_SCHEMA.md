@@ -42,8 +42,8 @@ Migrations applied: `20261208133545_init_auth`, `20261208151721_enable_rls` (row
 - **subscriptions** (deferred post-MVP with D-01) — userId FK, planId FK, status enum ACTIVE | CANCELED | PAST_DUE | EXPIRED, currentPeriodEnd, providerRef?.
 
 ### Engagement (Phases 2–6)
-- **reviews** — userId + courseId **unique together** (one review per student per course, editable), rating 1–5, body, status PENDING | APPROVED | REJECTED, helpfulVotes, timestamps.
-- **notifications** — userId, type, payload JSON, readAt?.
+- **reviews** (implemented — P6-05, PR #18) — userId + courseId **unique together** (one review per learner per course), rating 1–5 (validated server-side), comment, status enum PENDING | APPROVED | REJECTED (submission requires a live enrollment — decision D-05; editing an APPROVED review resets it to PENDING for re-moderation), moderatedById? FK (the deciding admin — audit trail, ON DELETE SET NULL) + moderatedAt?; helpfulCount denormalized and maintained transactionally with **review_votes** (unique(userId, reviewId) — one vote per user per review, toggled off on repeat). The course ratingAverage/ratingCount are recomputed from the APPROVED set inside the same transaction as every write that can change it.
+- **notifications** (implemented — P6-05, PR #18) — userId FK (cascade), type enum ENROLLMENT_CONFIRMED | COURSE_COMPLETED | CERTIFICATE_ISSUED | NEW_COURSE_PUBLISHED | PLATFORM_ANNOUNCEMENT, params JSON (locale-neutral: courseTitle/courseSlug, certificateVerificationId, or announcement title/body) rendered in the *viewer's* locale at read time (lib/notification-copy.ts); readAt?; rows are user-private; events are emitted best-effort (a failure never breaks the triggering flow), with optional email delivery honoring the per-user **notification_preferences** (emailEnabled, announcementsEnabled — defaults true).
 - **bookmarks** — userId + lessonId unique; timestamp note optional.
 - **learning_notes** — userId + lessonId, videoTimestampSeconds?, body, timestamps.
 
