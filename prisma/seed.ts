@@ -75,12 +75,12 @@ async function removeStaleDemoRows() {
   );
   const keepLessonIds = demoCourses.flatMap((course) =>
     course.sections.flatMap((section) =>
-      course.lessons.map((lesson) => demoLessonId(course.slug, section.order, lesson.order)),
+      section.lessons.map((lesson) => demoLessonId(course.slug, section.order, lesson.order)),
     ),
   );
   const keepResourceIds = demoCourses.flatMap((course) =>
     course.sections.flatMap((section) =>
-      course.lessons.flatMap((lesson) =>
+      section.lessons.flatMap((lesson) =>
         (lesson.resources ?? []).map((_, index) =>
           demoResourceId(course.slug, section.order, lesson.order, index),
         ),
@@ -90,7 +90,7 @@ async function removeStaleDemoRows() {
   const keepQuizIds = demoCourses.map((course) => demoQuizId(course.slug));
   const keepQuestionIds = demoCourses.flatMap((course) =>
     course.sections.flatMap((section) =>
-      course.lessons
+      section.lessons
         .filter((lesson) => lesson.type === "QUIZ")
         .flatMap((lesson) =>
           (lesson.quiz?.questions ?? []).map((_, index) => demoQuestionId(course.slug, index + 1)),
