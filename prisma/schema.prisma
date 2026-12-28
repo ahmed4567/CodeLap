@@ -241,6 +241,105 @@ enum PaymentStatus {
   REFUNDED
 }
 
+// ---------------------------------------------------------------------------
+// Reviews (P6-05, APP_SPEC §12) + notifications (§13). Reviews are submitted
+// by enrolled students, enter a moderation queue, and only APPROVED reviews
+// are public and counted in the course rating aggregate. Notifications are
+// in-app rows with per-type params rendered in the viewer's locale; email is
+// optional per user preference.
+// ---------------------------------------------------------------------------
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+/// Events kept for the MVP; subscription/payment events are deferred with D-01.
+enum NotificationType {
+  ENROLLMENT_CONFIRMED
+  COURSE_COMPLETED
+  CERTIFICATE_ISSUED
+  NEW_COURSE_PUBLISHED
+  PLATFORM_ANNOUNCEMENT
+}
+
+model CourseReview {
+  id            String       @id @default(cuid())
+  userId        String
+  courseId      String
+  /// Five-star scale, 1..5, validated server-side.
+  rating        Int
+  /// Free-text review body, bounded server-side.
+  comment       String
+  /// Denormalized count of helpful votes, maintained transactionally with
+  /// the votes table (unique(userId, reviewId) keeps it exact).
+  helpfulCount  Int          @default(0)
+  status        ReviewStatus @default(PENDING)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  /// Set by the admin who approved/rejected; audit trail for moderation.
+  moderatedAt   DateTime?
+  moderatedById String?
+
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course     Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  votes      ReviewVote[]
+  moderatedBy User?       @relation("ReviewModeration", fields: [moderatedById], references: [id], onDelete: SetNull)
+
+  /// One review per student per course (APP_SPEC §12); edits re-moderate.
+  @@unique([userId, courseId])
+  @@index([courseId, status])
+  @@index([status])
+  @@map("course_reviews")
+}
+
+model ReviewVote {
+  id        String   @id @default(cuid())
+  userId    String
+  reviewId  String
+  createdAt DateTime @default(now())
+
+  user   User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  review CourseReview @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+
+  /// One helpful vote per user per review; toggle to remove.
+  @@unique([userId, reviewId])
+  @@index([reviewId])
+  @@map("review_votes")
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType
+  /// Locale-neutral payload (courseTitle/courseSlug, certificateId, or the
+  /// announcement title/body); rendered in the viewer's locale at read time.
+  params    Json            @default("{}")
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+  @@index([userId, createdAt])
+  @@map("notifications")
+}
+
+/// Per-user notification preferences (APP_SPEC §13): in-app rows are always
+/// kept (they are the record); email is opt-out-able and announcement events
+/// can be silenced entirely.
+model NotificationPreference {
+  userId               String   @id
+  emailEnabled         Boolean  @default(true)
+  announcementsEnabled Boolean  @default(true)
+  updatedAt            DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notification_preferences")
+}
+
 model Payment {
   id          String        @id @default(cuid())
   /// The enrollment this payment grants — one payment per enrollment.
@@ -379,6 +478,7 @@ model Course {
   wishlist     WishlistItem[]
   quizzes      Quiz[]
   certificates Certificate[]
+  reviews      CourseReview[]
 
   @@index([categoryId])
   @@index([status])
@@ -464,6 +564,11 @@ model User {
   quizAttempts QuizAttempt[]
   certificates Certificate[]
   recordedPayments Payment[]
+  reviews CourseReview[]
+  reviewVotes ReviewVote[]
+  notifications Notification[]
+  notificationPreference NotificationPreference?
+  moderatedReviews CourseReview[] @relation("ReviewModeration")
 
   @@index([role])
   @@index([status])

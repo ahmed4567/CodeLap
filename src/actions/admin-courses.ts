@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { updateTag } from "next/cache";
 
 import { db } from "@/lib/db";
+import { announcementRecipientIds, safeBroadcastNotification } from "@/lib/notifications";
 import { findAdminCategoryTarget } from "@/lib/admin-categories";
 import { findAdminCourseTarget, countCourseEnrollments } from "@/lib/admin-courses";
 import { logger } from "@/lib/logger";
@@ -11,10 +12,7 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { getSessionUser } from "@/lib/guards";
 import { isRole, roleAtLeast } from "@/lib/rbac";
 import { canTransitionCourseStatus, isCourseStatus } from "@/lib/admin-course-policy";
-import {
-  adminCourseCreateSchema,
-  adminCourseUpdateSchema,
-} from "@/lib/validations/admin-courses";
+import { adminCourseCreateSchema, adminCourseUpdateSchema } from "@/lib/validations/admin-courses";
 
 export type AdminCourseActionError =
   | "unauthenticated"
@@ -27,12 +25,9 @@ export type AdminCourseActionError =
   | "course_in_use"
   | "rate_limited";
 
-export type AdminCourseMutationResult =
-  | { ok: true }
-  | { ok: false; error: AdminCourseActionError };
+export type AdminCourseMutationResult = { ok: true } | { ok: false; error: AdminCourseActionError };
 export type AdminCourseCreateResult =
-  | { ok: true; courseId: string }
-  | { ok: false; error: AdminCourseActionError };
+  { ok: true; courseId: string } | { ok: false; error: AdminCourseActionError };
 
 async function clientIdentifier(): Promise<string> {
   const headerList = await headers();
@@ -46,8 +41,7 @@ async function clientIdentifier(): Promise<string> {
  * suspended users are rejected, and every role below ADMIN is forbidden.
  */
 async function requireAdmin(): Promise<
-  | { ok: false; error: AdminCourseActionError }
-  | { ok: true; actingUserId: string }
+  { ok: false; error: AdminCourseActionError } | { ok: true; actingUserId: string }
 > {
   const acting = await getSessionUser();
   if (!acting || acting.status !== "ACTIVE") {
@@ -114,9 +108,7 @@ function courseWriteData(course: {
  * validated server-side (money included), category existence checked, and
  * the slug unique constraint is the source of truth for races.
  */
-export async function adminCreateCourseAction(
-  input: unknown,
-): Promise<AdminCourseCreateResult> {
+export async function adminCreateCourseAction(input: unknown): Promise<AdminCourseCreateResult> {
   const gate = await requireAdmin();
   if (!gate.ok) return gate;
 
@@ -241,6 +233,19 @@ export async function adminSetCourseStatusAction(
     from: target.status,
     to: status,
   });
+
+  // APP_SPEC §13 "new course announcements": publishing broadcasts an
+  // in-app notification to every user who has announcements enabled.
+  // Fire and forget — the publication write above is the source of truth.
+  if (status === "PUBLISHED") {
+    const recipients = await announcementRecipientIds();
+    await safeBroadcastNotification({
+      userIds: recipients,
+      type: "NEW_COURSE_PUBLISHED",
+      params: { courseTitle: target.title, courseSlug: target.slug },
+    });
+  }
+
   return { ok: true };
 }
 

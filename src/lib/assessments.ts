@@ -2,6 +2,7 @@ import "server-only";
 
 import { db } from "@/lib/db";
 import { issueCertificateForEnrollment } from "@/lib/certificates";
+import { safeCreateNotification } from "@/lib/notifications";
 import { evaluateCourseCompletion, type CompletionEvaluation } from "@/lib/completion";
 import { toRunnerQuestions, type RunnerQuestion } from "@/lib/quiz-scoring";
 
@@ -233,11 +234,14 @@ export async function completeEnrollmentIfEligible(
     return { courseCompleted: false, certificateVerificationId: null };
   }
 
-  const enrollment = await db.enrollment.findUnique({
-    where: { userId_courseId: { userId, courseId } },
-    select: { id: true, status: true },
-  });
-  if (!enrollment) {
+  const [enrollment, course] = await Promise.all([
+    db.enrollment.findUnique({
+      where: { userId_courseId: { userId, courseId } },
+      select: { id: true, status: true },
+    }),
+    db.course.findUnique({ where: { id: courseId }, select: { title: true, slug: true } }),
+  ]);
+  if (!enrollment || !course) {
     return { courseCompleted: false, certificateVerificationId: null };
   }
 
@@ -246,9 +250,28 @@ export async function completeEnrollmentIfEligible(
       where: { id: enrollment.id },
       data: { status: "COMPLETED", completedAt: new Date() },
     });
+    // First completion only (APP_SPEC §13): this helper re-runs after every
+    // lesson/quiz signal, so the notification must fire on the transition.
+    await safeCreateNotification({
+      userId,
+      type: "COURSE_COMPLETED",
+      params: { courseTitle: course.title, courseSlug: course.slug },
+    });
   }
 
   const certificate = await issueCertificateForEnrollment(userId, courseId);
+  if (certificate?.issued) {
+    // New certificate only — a re-run after completion must not re-notify.
+    await safeCreateNotification({
+      userId,
+      type: "CERTIFICATE_ISSUED",
+      params: {
+        courseTitle: course.title,
+        courseSlug: course.slug,
+        certificateVerificationId: certificate.verificationId,
+      },
+    });
+  }
 
   return {
     courseCompleted: true,

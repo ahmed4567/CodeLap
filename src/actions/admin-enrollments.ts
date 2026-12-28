@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 
 import { db } from "@/lib/db";
 import { findAdminEnrollmentTarget } from "@/lib/admin-enrollments";
+import { safeCreateNotification } from "@/lib/notifications";
 import { refundViolation } from "@/lib/admin-enrollment-policy";
 import { logger } from "@/lib/logger";
 import { checkRateLimit } from "@/lib/rate-limit";
@@ -26,11 +27,9 @@ export type AdminEnrollmentActionError =
   | "rate_limited";
 
 export type AdminEnrollmentCreateResult =
-  | { ok: true; enrollmentId: string }
-  | { ok: false; error: AdminEnrollmentActionError };
+  { ok: true; enrollmentId: string } | { ok: false; error: AdminEnrollmentActionError };
 export type AdminEnrollmentMutationResult =
-  | { ok: true }
-  | { ok: false; error: AdminEnrollmentActionError };
+  { ok: true } | { ok: false; error: AdminEnrollmentActionError };
 
 async function clientIdentifier(): Promise<string> {
   const headerList = await headers();
@@ -44,8 +43,7 @@ async function clientIdentifier(): Promise<string> {
  * suspended users are rejected, and every role below ADMIN is forbidden.
  */
 async function requireAdmin(): Promise<
-  | { ok: false; error: AdminEnrollmentActionError }
-  | { ok: true; actingUserId: string }
+  { ok: false; error: AdminEnrollmentActionError } | { ok: true; actingUserId: string }
 > {
   const acting = await getSessionUser();
   if (!acting || acting.status !== "ACTIVE") {
@@ -99,7 +97,7 @@ export async function adminCreateEnrollmentAction(
     db.user.findUnique({ where: { id: input.userId }, select: { id: true, status: true } }),
     db.course.findUnique({
       where: { id: input.courseId },
-      select: { id: true, status: true, currency: true },
+      select: { id: true, status: true, currency: true, title: true, slug: true },
     }),
   ]);
   if (!user || !course) return { ok: false, error: "not_found" };
@@ -134,6 +132,14 @@ export async function adminCreateEnrollmentAction(
       courseId: course.id,
       paymentRecorded: Boolean(input.payment),
     });
+
+    // APP_SPEC §13: the buyer learns their purchase is live (P6-05).
+    await safeCreateNotification({
+      userId: user.id,
+      type: "ENROLLMENT_CONFIRMED",
+      params: { courseTitle: course.title, courseSlug: course.slug },
+    });
+
     return { ok: true, enrollmentId: enrollment.id };
   } catch (error) {
     if (isUniqueViolation(error)) {
@@ -153,8 +159,7 @@ export async function adminSetEnrollmentStatusAction(
   enrollmentId: unknown,
   status: unknown,
 ): Promise<
-  | { ok: true; status: "ACTIVE" | "COMPLETED" }
-  | { ok: false; error: AdminEnrollmentActionError }
+  { ok: true; status: "ACTIVE" | "COMPLETED" } | { ok: false; error: AdminEnrollmentActionError }
 > {
   const gate = await requireAdmin();
   if (!gate.ok) return gate;

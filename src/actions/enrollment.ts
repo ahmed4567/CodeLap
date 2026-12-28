@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 
 import { db } from "@/lib/db";
+import { safeCreateNotification } from "@/lib/notifications";
 import { logger } from "@/lib/logger";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { getSessionUser } from "@/lib/guards";
@@ -49,7 +50,7 @@ export async function enrollAction(courseId: unknown): Promise<EnrollResult> {
 
   const course = await db.course.findUnique({
     where: { id: courseId },
-    select: { id: true, status: true, pricingModel: true },
+    select: { id: true, status: true, pricingModel: true, title: true, slug: true },
   });
   if (!course || course.status !== "PUBLISHED") {
     return { ok: false, error: "not_found" };
@@ -71,5 +72,14 @@ export async function enrollAction(courseId: unknown): Promise<EnrollResult> {
   }
 
   logger.info("Enrollment created", { userId: user.id, courseId: course.id });
+
+  // APP_SPEC §13: enrollment confirmation notification (P6-05). Fire and
+  // forget — the enrollment row above is the source of truth.
+  await safeCreateNotification({
+    userId: user.id,
+    type: "ENROLLMENT_CONFIRMED",
+    params: { courseTitle: course.title, courseSlug: course.slug },
+  });
+
   return { ok: true, status: "enrolled" };
 }
