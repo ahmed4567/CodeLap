@@ -334,7 +334,9 @@
       "users": "Users",
       "enrollments": "Enrollments",
       "courses": "Courses",
-      "categories": "Categories"
+      "categories": "Categories",
+      "reviews": "Reviews",
+      "announcements": "Announcements"
     },
     "users": {
       "title": "Users",
@@ -739,6 +741,143 @@
         "category_in_use": "This category still has courses assigned.",
         "rate_limited": "Too many attempts — try again shortly."
       }
+    },
+    "reviews": {
+      "title": "Reviews",
+      "subtitle": "Learner reviews await moderation here — approve to publish.",
+      "resultCount": "{count, plural, =0 {No reviews} one {# review} other {# reviews}}",
+      "searchPlaceholder": "Search course, reviewer name, or email…",
+      "searchLabel": "Search reviews",
+      "filterStatus": "Filter by status",
+      "allStatuses": "All statuses",
+      "sortBy": "Sort by",
+      "sorts": {
+        "newest": "Newest first",
+        "oldest": "Oldest first",
+        "rating": "Highest rating"
+      },
+      "applyFilters": "Apply",
+      "clearFilters": "Clear",
+      "noResults": "No reviews match these filters.",
+      "colReviewer": "Reviewer",
+      "colCourse": "Course",
+      "colRating": "Rating",
+      "colReview": "Review",
+      "colStatus": "Status",
+      "colActions": "Decision",
+      "statuses": {
+        "PENDING": "Pending",
+        "APPROVED": "Approved",
+        "REJECTED": "Rejected"
+      },
+      "starsAria": "{count} of 5 stars",
+      "helpfulVotes": "{count, plural, =0 {No helpful votes} one {# helpful vote} other {# helpful votes}}",
+      "moderatedOn": "Moderated {date}",
+      "approve": "Approve",
+      "approving": "Approving…",
+      "reject": "Reject",
+      "rejecting": "Rejecting…",
+      "delete": "Delete",
+      "deleting": "Deleting…",
+      "deleteConfirm": "Delete this review? This cannot be undone.",
+      "deleted": "Review deleted.",
+      "decisionApplied": "Review {decision}.",
+      "errors": {
+        "unauthenticated": "Your session expired — sign in again.",
+        "forbidden": "Admin access required.",
+        "not_found": "That review no longer exists.",
+        "invalid_input": "Invalid decision.",
+        "unchanged": "The review already carries that status.",
+        "rate_limited": "Too many actions — try again in a moment."
+      },
+      "paginationLabel": "Reviews pagination",
+      "previous": "Previous",
+      "next": "Next",
+      "pageIndicator": "Page {page} of {pageCount}"
+    },
+    "announcements": {
+      "title": "Announcements",
+      "subtitle": "Broadcast platform news to every active learner.",
+      "formTitle": "New announcement",
+      "titleLabel": "Title",
+      "bodyLabel": "Message",
+      "bodyPlaceholder": "Share the news with your learners…",
+      "send": "Send announcement",
+      "sending": "Sending…",
+      "sent": "Sent to {count, plural, one {# recipient} other {# recipients}}.",
+      "errors": {
+        "unauthenticated": "Your session expired — sign in again.",
+        "forbidden": "Admin access required.",
+        "invalid_input": "Title and message must be at least 3 characters.",
+        "rate_limited": "Too many announcements — try again in a moment."
+      },
+      "recapHeading": "Recent announcements",
+      "recapEmpty": "No announcements sent yet.",
+      "recapRecipients": "{count, plural, one {# recipient} other {# recipients}}"
+    }
+  },
+  "Reviews": {
+    "heading": "{count, plural, =0 {Reviews} one {Reviews · # review} other {Reviews · # reviews}}",
+    "empty": "No reviews yet — be the first to share your experience.",
+    "starsAria": "{count} of 5 stars",
+    "helpful": "Helpful",
+    "helpfulCount": "{count, plural, =0 {} one {· #} other {· #}}",
+    "helpfulAria": "Mark this review as helpful",
+    "helpfulVoted": "Helpful · voted",
+    "writePrompt": "Share your experience with this course:",
+    "editPrompt": "Edit your review:",
+    "ratingLabel": "Your rating",
+    "starLabel": "{count, plural, one {# star} other {# stars}}",
+    "commentLabel": "Your review",
+    "commentPlaceholder": "What did you like? What could be better?",
+    "submit": "Submit review",
+    "saving": "Submitting…",
+    "update": "Update review",
+    "submittedCreated": "Thank you! Your review is awaiting moderation.",
+    "submittedUpdated": "Thank you! Your edited review is awaiting moderation again.",
+    "delete": "Delete my review",
+    "deleteConfirm": "Delete your review? This cannot be undone.",
+    "deleted": "Your review was deleted.",
+    "ownStatus": {
+      "PENDING": "Awaiting moderation",
+      "APPROVED": "Published",
+      "REJECTED": "Not published"
+    },
+    "ownNote": "One review per course — editing re-submits it for moderation.",
+    "errors": {
+      "unauthenticated": "Please sign in to review this course.",
+      "not_found": "This course or review no longer exists.",
+      "invalid_input": "Pick a star rating and write a comment.",
+      "not_enrolled": "Only enrolled learners can review this course.",
+      "rate_limited": "Too many attempts — try again in a moment.",
+      "own_review": "You cannot vote on your own review.",
+      "not_approved": "Only published reviews accept votes."
+    }
+  },
+  "Notifications": {
+    "title": "Notifications",
+    "unreadCount": "{count, plural, one {# unread} other {# unread}}",
+    "bellLabel": "Notifications",
+    "bellUnreadLabel": "{count, plural, one {# unread notification} other {# unread notifications}}",
+    "empty": "You're all caught up — nothing to see here.",
+    "markRead": "Mark as read",
+    "markAllRead": "Mark all as read",
+    "goTo": "Open",
+    "paginationLabel": "Notifications pagination",
+    "previous": "Previous",
+    "next": "Next",
+    "pageIndicator": "Page {page} of {pageCount}",
+    "preferencesHeading": "Email preferences",
+    "preferencesNote": "In-app notifications are always kept; these toggles only control email.",
+    "emailLabel": "Email notifications",
+    "announcementsLabel": "Email me platform announcements",
+    "savePreferences": "Save preferences",
+    "savingPreferences": "Saving…",
+    "preferencesSaved": "Preferences saved.",
+    "preferencesErrors": {
+      "unauthenticated": "Please sign in again.",
+      "invalid_input": "Invalid preferences.",
+      "rate_limited": "Too many saves — try again in a moment."
     }
   }
 }
