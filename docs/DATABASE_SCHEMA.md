@@ -37,9 +37,9 @@ Migrations applied: `20261208133545_init_auth`, `20261208151721_enable_rls` (row
 - **certificates** — userId FK, courseId FK, **verificationId unique** (public verification code), issuedAt, revokedAt?. Issued only after completion rules pass.
 
 ### Monetization (Phase 5)
-- **subscription_plans** — interval enum MONTHLY | ANNUAL, price, currency, active.
-- **subscriptions** — userId FK, planId FK, status enum ACTIVE | CANCELED | PAST_DUE | EXPIRED, currentPeriodEnd, providerRef?.
-- **payments** — userId, amount, currency, provider, providerRef, type enum PURCHASE | SUBSCRIPTION_RENEWAL | REFUND, status, occurredAt — fully traceable; fulfillment inside DB transactions.
+- **subscription_plans** (implemented) — interval enum MONTHLY | ANNUAL, price, currency, active.
+- **payments** (implemented — decision D-01: payments collected offline, recorded by admins) — enrollmentId FK **unique** (one payment per enrollment), amount Decimal(10,2), currency (USD in the MVP), method enum BANK_TRANSFER | CASH | CARD | OTHER, reference?, note?, status enum PAID | REFUNDED, paidAt, refundedAt?, recordedById? FK (the recording admin — audit trail, ON DELETE SET NULL). Refunds keep the row and flip the status; deleting an enrollment cascades its payment.
+- **subscriptions** (deferred post-MVP with D-01) — userId FK, planId FK, status enum ACTIVE | CANCELED | PAST_DUE | EXPIRED, currentPeriodEnd, providerRef?.
 
 ### Engagement (Phases 2–6)
 - **reviews** — userId + courseId **unique together** (one review per student per course, editable), rating 1–5, body, status PENDING | APPROVED | REJECTED, helpfulVotes, timestamps.
@@ -84,7 +84,8 @@ erDiagram
   courses ||--o{ certificates : issued_for
   users ||--o{ subscriptions : holds
   subscription_plans ||--o{ subscriptions : defines
-  users ||--o{ payments : pays
+  enrollments ||--o| payments : paid_via
+  users ||--o{ payments : records
   users ||--o{ reviews : writes
   courses ||--o{ reviews : receives
   users ||--o{ notifications : receives
