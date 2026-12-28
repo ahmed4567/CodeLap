@@ -39,14 +39,16 @@ export interface AdminOverviewStats {
     passed: number;
   };
   /**
-   * No payments exist until checkout lands (P5-03; P5-02 is blocked on
-   * owner decision D-01), so revenue is genuinely zero and flagged as such —
-   * the UI says why instead of implying recorded transactions.
+   * Offline payments (decision D-01: collected offline, recorded by admins
+   * from the enrollments area — P6-06). Revenue is the sum of PAID payments;
+   * refunded payments keep their row but stop counting. USD is the only
+   * recorded currency in the MVP, so the sums are exact.
    */
   revenue: {
-    subscriptionTotalUsd: 0;
-    thisMonthUsd: 0;
-    hasTransactions: false;
+    totalUsd: number;
+    thisMonthUsd: number;
+    paymentsCount: number;
+    hasTransactions: boolean;
   };
 }
 
@@ -76,6 +78,9 @@ export async function getAdminOverview(now = new Date()): Promise<AdminOverviewS
     certificatesRevoked,
     attemptsTotal,
     attemptsPassed,
+    paidSum,
+    paidThisMonthSum,
+    paymentsCount,
   ] = await Promise.all([
     db.user.count(),
     db.user.count({ where: { status: "ACTIVE" } }),
@@ -94,6 +99,12 @@ export async function getAdminOverview(now = new Date()): Promise<AdminOverviewS
     db.certificate.count({ where: { revokedAt: { not: null } } }),
     db.quizAttempt.count(),
     db.quizAttempt.count({ where: { passed: true } }),
+    db.payment.aggregate({ where: { status: "PAID" }, _sum: { amount: true } }),
+    db.payment.aggregate({
+      where: { status: "PAID", paidAt: { gte: monthStart } },
+      _sum: { amount: true },
+    }),
+    db.payment.count(),
   ]);
 
   return {
@@ -118,7 +129,12 @@ export async function getAdminOverview(now = new Date()): Promise<AdminOverviewS
     },
     certificates: { total: certificatesTotal, revoked: certificatesRevoked },
     quizAttempts: { total: attemptsTotal, passed: attemptsPassed },
-    revenue: { subscriptionTotalUsd: 0, thisMonthUsd: 0, hasTransactions: false },
+    revenue: {
+      totalUsd: Number(paidSum._sum.amount ?? 0),
+      thisMonthUsd: Number(paidThisMonthSum._sum.amount ?? 0),
+      paymentsCount,
+      hasTransactions: paymentsCount > 0,
+    },
   };
 }
 

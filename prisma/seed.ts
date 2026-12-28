@@ -28,6 +28,9 @@ const STUDENT_PASSWORD = process.env.STUDENT_PASSWORD ?? "Learn456!";
 
 const BCRYPT_ROUNDS = 12;
 
+/** The premium demo course the demo student "bought" offline (P6-06 seed). */
+const DEMO_PURCHASE_COURSE_SLUG = "ui-ux-design";
+
 interface SeedUser {
   email: string;
   name: string;
@@ -72,12 +75,12 @@ async function removeStaleDemoRows() {
   );
   const keepLessonIds = demoCourses.flatMap((course) =>
     course.sections.flatMap((section) =>
-      section.lessons.map((lesson) => demoLessonId(course.slug, section.order, lesson.order)),
+      course.lessons.map((lesson) => demoLessonId(course.slug, section.order, lesson.order)),
     ),
   );
   const keepResourceIds = demoCourses.flatMap((course) =>
     course.sections.flatMap((section) =>
-      section.lessons.flatMap((lesson) =>
+      course.lessons.flatMap((lesson) =>
         (lesson.resources ?? []).map((_, index) =>
           demoResourceId(course.slug, section.order, lesson.order, index),
         ),
@@ -87,12 +90,10 @@ async function removeStaleDemoRows() {
   const keepQuizIds = demoCourses.map((course) => demoQuizId(course.slug));
   const keepQuestionIds = demoCourses.flatMap((course) =>
     course.sections.flatMap((section) =>
-      section.lessons
+      course.lessons
         .filter((lesson) => lesson.type === "QUIZ")
         .flatMap((lesson) =>
-          (lesson.quiz?.questions ?? []).map((_, index) =>
-            demoQuestionId(course.slug, index + 1),
-          ),
+          (lesson.quiz?.questions ?? []).map((_, index) => demoQuestionId(course.slug, index + 1)),
         ),
     ),
   );
@@ -344,6 +345,52 @@ async function seedPlans() {
   console.log(`Seeded ${demoPlans.length} subscription plans`);
 }
 
+/**
+ * Demo purchase (P6-06, decision D-01): payments are collected offline and
+ * recorded by admins. Seeds one purchase so the admin enrollments area, the
+ * payment ledger, and revenue reporting have something real to show — the
+ * demo student bought the premium UI/UX course by bank transfer. Deterministic
+ * ids keep the run idempotent; deleting the demo course cascades the rows.
+ */
+async function seedDemoPurchase() {
+  const student = await db.user.findUnique({ where: { email: STUDENT_EMAIL } });
+  const admin = await db.user.findUnique({ where: { email: ADMIN_EMAIL } });
+  const course = demoCourses.find((item) => item.slug === DEMO_PURCHASE_COURSE_SLUG);
+  if (!student || !admin || !course) return;
+  if (course.pricingModel !== "PREMIUM" || course.price === undefined) {
+    console.warn(
+      `Demo purchase skipped: ${DEMO_PURCHASE_COURSE_SLUG} is not a priced premium course`,
+    );
+    return;
+  }
+
+  const enrollmentId = `demo-enrollment-${course.slug}`;
+  const courseId = demoCourseId(course.slug);
+  const paymentFields = {
+    amount: course.price,
+    currency: course.currency ?? "USD",
+    method: "BANK_TRANSFER" as const,
+    reference: "demo-receipt-001",
+    note: "Demo offline payment (bank transfer) seeded for the admin ledger.",
+    status: "PAID" as const,
+    recordedById: admin.id,
+  };
+
+  await db.enrollment.upsert({
+    where: { id: enrollmentId },
+    update: { userId: student.id, courseId, status: "ACTIVE" },
+    create: { id: enrollmentId, userId: student.id, courseId, status: "ACTIVE" },
+  });
+
+  await db.payment.upsert({
+    where: { enrollmentId },
+    update: { ...paymentFields, refundedAt: null },
+    create: { id: `demo-payment-${course.slug}`, enrollmentId, ...paymentFields },
+  });
+
+  console.log(`Seeded demo purchase: ${student.email} → ${course.slug}`);
+}
+
 async function main() {
   for (const user of users) {
     const saved = await upsertUser(user);
@@ -355,6 +402,7 @@ async function main() {
   await seedCatalog();
   await seedQuizzes();
   await seedPlans();
+  await seedDemoPurchase();
 
   if (process.env.NODE_ENV === "production" && ADMIN_PASSWORD === "ChangeMe123!") {
     console.warn(

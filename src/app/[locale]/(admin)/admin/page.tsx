@@ -132,12 +132,12 @@ export default async function AdminOverviewPage({
     },
     {
       label: t("statRevenue"),
-      value: money(0),
+      value: money(stats.revenue.totalUsd),
       Icon: DollarSign,
       testid: "admin-stat-revenue",
       footnotes: [
-        { label: t("footSubscription"), value: money(0) },
-        { label: t("footThisMonth"), value: money(0) },
+        { label: t("footPayments"), value: String(stats.revenue.paymentsCount) },
+        { label: t("footThisMonth"), value: money(stats.revenue.thisMonthUsd) },
       ],
     },
   ];
@@ -174,9 +174,14 @@ export default async function AdminOverviewPage({
         ))}
       </ul>
 
-      <p className="text-muted-foreground mt-3 text-xs" data-testid="admin-revenue-note">
-        {t("revenueNote")}
-      </p>
+      {/* Offline payments exist — revenue is live. When none are recorded
+          yet, the note says where they come from instead of implying $0 with
+          no explanation (decision D-01: offline collection, admins record). */}
+      {stats.revenue.hasTransactions ? null : (
+        <p className="text-muted-foreground mt-3 text-xs" data-testid="admin-revenue-note">
+          {t("revenueNote")}
+        </p>
+      )}
 
       {/* Enrollment trend */}
       <section aria-labelledby="trend-heading" className="mt-10">

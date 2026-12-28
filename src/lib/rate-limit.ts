@@ -10,7 +10,8 @@ type LimitName =
   | "enroll"
   | "progress"
   | "quiz"
-  | "adminUsers";
+  | "adminUsers"
+  | "adminEnrollments";
 
 interface LimitConfig {
   /** Max requests per window. */
@@ -27,6 +28,7 @@ const LIMITS: Record<LimitName, LimitConfig> = {
   progress: { max: 120, windowSeconds: 60 },
   quiz: { max: 30, windowSeconds: 5 * 60 },
   adminUsers: { max: 30, windowSeconds: 5 * 60 },
+  adminEnrollments: { max: 30, windowSeconds: 5 * 60 },
 };
 
 const redis =

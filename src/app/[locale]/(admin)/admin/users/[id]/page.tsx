@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ArrowLeft, Award, BookOpen, ClipboardList } from "lucide-react";
+import { ArrowLeft, Award, BookOpen, ClipboardList, Plus } from "lucide-react";
 import { notFound } from "next/navigation";
 
 import { StatCard } from "@/components/admin/stat-card";
 import { UserEditForm } from "@/components/admin/user-edit-form";
 import { UserStatusActions } from "@/components/admin/user-status-actions";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { initials } from "@/lib/admin-stats-math";
 import { getAdminUserDetail } from "@/lib/admin-users";
@@ -54,9 +55,7 @@ export default async function AdminUserDetailPage({ params }: AdminUserDetailPag
       value: String(user.enrollmentsTotal),
       Icon: ClipboardList,
       testid: "admin-user-stat-enrollments",
-      footnotes: [
-        { label: t("footCompleted"), value: String(user.enrollmentsCompleted) },
-      ],
+      footnotes: [{ label: t("footCompleted"), value: String(user.enrollmentsCompleted) }],
     },
     {
       label: t("statCertificates"),
@@ -118,6 +117,17 @@ export default async function AdminUserDetailPage({ params }: AdminUserDetailPag
             ) : (
               <Badge variant="ghost">{t("notVerified")}</Badge>
             )}
+            {user.status === "ACTIVE" ? (
+              <Button asChild variant="outline" size="sm" className="ms-1">
+                <Link
+                  href={`/admin/enrollments/new?userId=${user.id}`}
+                  data-testid="admin-user-grant-course"
+                >
+                  <Plus aria-hidden className="h-4 w-4" />
+                  {t("grantCourse")}
+                </Link>
+              </Button>
+            ) : null}
           </div>
         </div>
         <dl className="ms-auto grid gap-1 text-sm">
@@ -183,11 +193,7 @@ export default async function AdminUserDetailPage({ params }: AdminUserDetailPag
             </CardHeader>
             <CardContent>
               <p className="text-muted-foreground mb-4 text-sm">{t("statusHelp")}</p>
-              <UserStatusActions
-                userId={user.id}
-                currentStatus={user.status}
-                isSelf={isSelf}
-              />
+              <UserStatusActions userId={user.id} currentStatus={user.status} isSelf={isSelf} />
             </CardContent>
           </Card>
         </section>
