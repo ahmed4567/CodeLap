@@ -78,3 +78,67 @@ export async function sendPasswordResetEmail({
     throw error;
   }
 }
+
+interface SendNotificationEmailInput {
+  to: string;
+  locale: "en" | "ar";
+  /** Already rendered in the recipient's locale (lib/notification-copy.ts). */
+  title: string;
+  body: string | null;
+  /** Bare app path (locale-unprefixed) to link, when the event has one. */
+  href: string | null;
+}
+
+/**
+ * Sends one notification email (P6-05, APP_SPEC §13 — "optional email
+ * notifications"). Returns false when SMTP is not configured (development);
+ * callers log and continue — email must never fail the triggering flow.
+ */
+export async function sendNotificationEmail({
+  to,
+  locale,
+  title,
+  body,
+  href,
+}: SendNotificationEmailInput): Promise<boolean> {
+  const host = process.env.SMTP_HOST;
+  if (!host) {
+    return false;
+  }
+
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+  const url = href ? `${appUrl}/${locale}${href}` : appUrl;
+
+  // Title/body arrive already localized for this recipient
+  // (lib/notification-copy.ts), so the envelope is locale-neutral.
+  const text = `${title}\n\n${body ?? ""}\n\n${url}\n`;
+  const html = `<p style="font-size:16px;font-weight:600">${title}</p><p>${body ?? ""}</p><p><a href="${url}">${url}</a></p>`;
+
+  const port = Number(process.env.SMTP_PORT ?? "587");
+  const transport = nodemailer.createTransport({
+    host,
+    port,
+    secure: port === 465,
+    auth:
+      process.env.SMTP_USER && process.env.SMTP_PASSWORD
+        ? {
+            user: process.env.SMTP_USER,
+            pass: process.env.SMTP_PASSWORD,
+          }
+        : undefined,
+  });
+
+  try {
+    await transport.sendMail({
+      from: process.env.EMAIL_FROM ?? `CodeLap <no-reply@${host}>`,
+      to,
+      subject: title,
+      text,
+      html,
+    });
+    return true;
+  } catch (error) {
+    logger.error("Failed to send notification email", { error: String(error), to });
+    throw error;
+  }
+}
