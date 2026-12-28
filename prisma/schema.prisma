@@ -455,7 +455,7 @@ model Course {
   shortDescription String
   description      String
   objectives        String[]          @default([])
-  prerequisites     String[]         @default([])
+  prerequisites     String[]          @default([])
   thumbnail         String?
   categoryId        String
   instructorName    String
