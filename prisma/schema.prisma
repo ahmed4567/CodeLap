@@ -358,7 +358,7 @@ model Payment {
   /// Admin who recorded the payment — the audit trail for offline money.
   recordedById String?
   createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
 
   enrollment Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
   recordedBy User?      @relation(fields: [recordedById], references: [id], onDelete: SetNull)
@@ -455,7 +455,7 @@ model Course {
   shortDescription String
   description      String
   objectives        String[]          @default([])
-  prerequisites     String[]          @default([])
+  prerequisites     String[]         @default([])
   thumbnail         String?
   categoryId        String
   instructorName    String
@@ -594,15 +594,15 @@ model Account {
   id                String  @id @default(cuid())
   userId            String
   type              String
-  provider           String
-  providerAccountId  String
-  refresh_token      String?
-  access_token       String?
-  expires_at         Int?
-  token_type         String?
-  scope              String?
-  id_token           String?
-  session_state      String?
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
