@@ -7,11 +7,16 @@ import { Star, Clock3, BookOpen, Globe, CheckCircle2, ListChecks } from "lucide-
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CurriculumList } from "@/components/catalog/curriculum-list";
+import { DeleteReviewButton } from "@/components/catalog/delete-review-button";
 import { EnrollButton } from "@/components/catalog/enroll-button";
+import { HelpfulVoteButton } from "@/components/catalog/helpful-vote-button";
+import { ReviewForm } from "@/components/catalog/review-form";
+import { StarRating } from "@/components/catalog/star-rating";
 import { formatPrice } from "@/components/catalog/course-card";
 import { getCourseBySlug, getEnrollment } from "@/lib/catalog";
 import { getSessionUser } from "@/lib/guards";
 import { isCourseSaved } from "@/lib/learning";
+import { getUserCourseReview, listPublishedReviews } from "@/lib/reviews";
 import { SaveCourseButton } from "@/components/student/my-courses-tabs";
 
 interface CoursePageProps {
@@ -40,7 +45,9 @@ export async function generateMetadata({
 /**
  * Course details page (P2-04). Guests get the full outline but only
  * preview lessons are unlocked; enrolled students see everything. The
- * enrollment state itself is read per-request (never cached).
+ * enrollment state itself is read per-request (never cached). The reviews
+ * section (P6-05) shows APPROVED reviews; enrolled learners may write one —
+ * it stays hidden until an admin approves it (decision D-05).
  */
 export default async function CoursePage({ params, searchParams }: CoursePageProps) {
   const { locale, slug } = await params;
@@ -51,15 +58,19 @@ export default async function CoursePage({ params, searchParams }: CoursePagePro
   if (!course) notFound();
 
   const user = await getSessionUser();
-  const [enrollment, saved] = await Promise.all([
+  const [enrollment, saved, publishedReviews, ownReview] = await Promise.all([
     user ? getEnrollment(user.id, course.id) : Promise.resolve(null),
     user ? isCourseSaved(user.id, course.id) : Promise.resolve(false),
+    listPublishedReviews(course.id, user?.id ?? null),
+    user ? getUserCourseReview(user.id, course.id) : Promise.resolve(null),
   ]);
   const enrolled = Boolean(enrollment);
 
   const { enrollError } = await searchParams;
   const errorKey =
     typeof enrollError === "string" && enrollError === "rate_limited" ? "rate_limited" : null;
+
+  const tReviews = await getTranslations({ locale, namespace: "Reviews" });
 
   const price = formatPrice(course.pricingModel, course.price, course.currency, {
     free: t("priceFree"),
@@ -188,6 +199,106 @@ export default async function CoursePage({ params, searchParams }: CoursePagePro
                 </CardContent>
               ) : null}
             </Card>
+          </section>
+
+          {/* Reviews (P6-05, APP_SPEC §12): APPROVED reviews are public and
+              feed the rating; enrolled learners may write one — it stays
+              hidden until an admin approves it (decision D-05). */}
+          <section aria-labelledby="reviews-heading" data-testid="course-reviews">
+            <h2 id="reviews-heading" className="mb-3 text-lg font-semibold">
+              {tReviews("heading", { count: course.ratingCount })}
+            </h2>
+
+            {publishedReviews.length === 0 ? (
+              <p className="text-muted-foreground text-sm" data-testid="course-reviews-empty">
+                {tReviews("empty")}
+              </p>
+            ) : (
+              <ul className="space-y-4">
+                {publishedReviews.map((review) => (
+                  <li
+                    key={review.id}
+                    className="bg-card rounded-lg border p-4"
+                    data-testid="course-review-item"
+                  >
+                    <div className="mb-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <StarRating
+                        rating={review.rating}
+                        label={tReviews("starsAria", { count: review.rating })}
+                      />
+                      <span className="text-sm font-medium">{review.authorName}</span>
+                      <span className="text-muted-foreground text-xs">
+                        {new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : locale, {
+                          dateStyle: "medium",
+                          timeZone: "UTC",
+                        }).format(review.createdAt)}
+                      </span>
+                    </div>
+                    <p className="text-foreground/90 text-sm leading-relaxed whitespace-pre-line">
+                      {review.comment}
+                    </p>
+                    <div className="mt-2">
+                      {/* The author never sees a helpful button on their own
+                          review (server policy + UI). */}
+                      {user && review.authorId !== user.id ? (
+                        <HelpfulVoteButton
+                          reviewId={review.id}
+                          helpfulCount={review.helpfulCount}
+                          viewerVoted={review.viewerVoted}
+                        />
+                      ) : review.helpfulCount > 0 ? (
+                        <span className="text-muted-foreground text-xs">
+                          {review.helpfulCount}
+                        </span>
+                      ) : null}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {/* The author's own review: edit form (re-moderated) or the
+                create form; one review per learner per course. */}
+            {enrolled ? (
+              <div
+                className="bg-muted/40 mt-4 rounded-lg border p-4"
+                data-testid="own-review-state"
+              >
+                {ownReview ? (
+                  <>
+                    <div className="mb-1 flex flex-wrap items-center gap-3">
+                      <StarRating
+                        rating={ownReview.rating}
+                        label={tReviews("starsAria", { count: ownReview.rating })}
+                      />
+                      <Badge
+                        variant={
+                          ownReview.status === "APPROVED"
+                            ? "default"
+                            : ownReview.status === "REJECTED"
+                              ? "destructive"
+                              : "outline"
+                        }
+                      >
+                        {tReviews(`ownStatus.${ownReview.status}`)}
+                      </Badge>
+                      <DeleteReviewButton courseId={course.id} />
+                    </div>
+                    <p className="text-muted-foreground mb-3 text-xs">{tReviews("ownNote")}</p>
+                    <p className="mb-3 text-sm font-medium">{tReviews("editPrompt")}</p>
+                    <ReviewForm
+                      courseId={course.id}
+                      initial={{ rating: ownReview.rating, comment: ownReview.comment }}
+                    />
+                  </>
+                ) : (
+                  <>
+                    <p className="mb-3 text-sm font-medium">{tReviews("writePrompt")}</p>
+                    <ReviewForm courseId={course.id} />
+                  </>
+                )}
+              </div>
+            ) : null}
           </section>
         </div>
 
