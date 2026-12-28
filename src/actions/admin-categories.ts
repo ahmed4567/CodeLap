@@ -171,7 +171,7 @@ export async function adminDeleteCategoryAction(
   if (!gate.ok) return gate;
 
   if (typeof categoryId !== "string" || categoryId.length === 0) {
-    return { ok: false; error: "not_found" } as never;
+    return { ok: false, error: "not_found" };
   }
 
   const target = await findAdminCategoryTarget(categoryId);
