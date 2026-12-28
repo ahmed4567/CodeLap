@@ -2,6 +2,16 @@
 
 CodeLap is a bilingual (English / العربية) online learning platform that lets 15–35 year-old learners explore courses, learn at their own pace, take quizzes, and earn verifiable certificates. Built on Next.js 16 (App Router) with Supabase PostgreSQL and Auth.js v5.
 
+## Test credentials (three roles)
+
+`npm run db:seed` creates three demo users for testing — override any of them in `.env` (`ADMIN_EMAIL` / `ADMIN_PASSWORD`, `INSTRUCTOR_EMAIL` / `INSTRUCTOR_PASSWORD`, `STUDENT_EMAIL` / `STUDENT_PASSWORD`) before seeding:
+
+| Role | Email | Password | Notes |
+| --- | --- | --- | --- |
+| Admin | `admin@codelap.local` | `ChangeMe123!` | Full admin dashboard at `/en/admin` (or `/ar/admin`) — users, enrollments & offline payments, courses, categories, review moderation, announcements |
+| Instructor | `instructor@codelap.local` | `Teach789!` | The role exists and can sign in; instructor tools (own-course editing, exam grading, session quizzes) are scheduled at the end of the project (tracker Phase 8, P8-01..P8-03) |
+| Student | `student@codelap.local` | `Learn456!` | Enrolled in the seeded courses, incl. the offline-purchased UI/UX course; has seeded reviews and notifications to explore |
+
 ## Tech stack
 
 | Area | Choice |
@@ -29,17 +39,14 @@ npm ci
 cp .env.example .env
 # Fill: DATABASE_URL, DIRECT_URL (Supabase), AUTH_SECRET (openssl rand -base64 32)
 
-# Apply migrations, then seed the admin + demo student
+# Apply migrations, then seed the three demo users + demo catalog
 npx prisma migrate deploy
 npm run db:seed
 
 npm run dev
 ```
 
-Open http://localhost:3000. Default seed credentials (from `.env`):
-
-- Admin: `admin@codelap.local` / `ChangeMe123!`
-- Student: `student@codelap.local` / `Learn456!`
+Open http://localhost:3000 and sign in with any of the credentials above.
 
 ## Scripts
 
@@ -50,7 +57,7 @@ Open http://localhost:3000. Default seed credentials (from `.env`):
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | ESLint |
 | `npm test` | Vitest unit tests |
-| `npm run db:seed` | Seed admin + demo student (idempotent) |
+| `npm run db:seed` | Seed the demo users + demo catalog (idempotent) |
 | `npm run format` | Prettier |
 
 ## Project documentation

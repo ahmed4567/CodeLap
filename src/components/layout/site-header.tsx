@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { signOutAction } from "@/actions/auth";
 import { LocaleSwitcher } from "@/components/layout/locale-switcher";
 import { MobileNav } from "@/components/layout/mobile-nav";
+import { NotificationBell } from "@/components/notifications/notification-bell";
 import { Button } from "@/components/ui/button";
 import { mainNav } from "@/config/nav";
 import { Link } from "@/i18n/navigation";
@@ -38,6 +39,7 @@ export async function SiteHeader() {
 
         <div className="ms-auto flex items-center gap-2">
           <LocaleSwitcher />
+          {user ? <NotificationBell userId={user.id} /> : null}
           {user ? (
             <>
               {user.role === "ADMIN" && (
