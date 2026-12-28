@@ -8,4 +8,6 @@ export const adminNav = [
   { key: "overview", href: "/admin", exact: true },
   { key: "users", href: "/admin/users", exact: false },
   { key: "enrollments", href: "/admin/enrollments", exact: false },
+  { key: "courses", href: "/admin/courses", exact: false },
+  { key: "categories", href: "/admin/categories", exact: false },
 ] as const;
