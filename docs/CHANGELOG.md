@@ -3,6 +3,37 @@
 Notable changes to CodeLap, newest first. Task-level detail and per-PR
 histories live in `docs/TASK_TRACKER.md`.
 
+## 2026-12-28 — Admin course + category management (P6-03)
+
+- **Courses area `/[locale]/admin/courses`** — list with search
+  (title/slug/instructor), category/status/pricing filters, and sorts; a
+  create page (new courses always start DRAFT); and a detail page with
+  stats, the stored curriculum, the edit form, publication controls, and
+  guarded deletion.
+- **Publication status controls catalog visibility** (the acceptance
+  criterion) — publish/unpublish/archive transitions are enforced by a
+  pure server-side policy, and the real-browser E2E proves a published
+  course appears in the public catalog and 404s the moment it is
+  unpublished. Every course/category mutation refreshes the public catalog
+  cache (`updateTag("courses")`).
+- **Server actions with the full guard chain** — ADMIN-only enforced
+  server-side, rate-limited, zod-validated (kebab slugs, line lists,
+  plain-string money with a cross-field premium-needs-price rule);
+  unique-slug races report `duplicate`; category existence is checked.
+- **Integrity rules** — courses with enrollments can never be deleted
+  (protecting learner progress, certificates, and the offline-payment
+  ledger; archive instead), and categories with assigned courses can never
+  be deleted.
+- **Categories area `/[locale]/admin/categories`** — list/create/detail
+  with search, sort, pagination, the featured flag, ordering, and
+  two-step-confirm deletion.
+- **Instructor role (owner instruction)** — recorded as Phase 8 tasks
+  P8-01..P8-03 to be built at the end of the project: instructors will
+  update their own courses, grade exams, and provide quizzes for sessions.
+- **Tests & verification** — 197/197 unit tests (18 new) and 7/7 Playwright
+  E2E tests in a real browser, with a committed `playwright.config.ts` and
+  the spec under `tests/e2e/`, in English and Arabic.
+
 ## 2026-12-28 — Admin enrollments + offline payments (P6-06, decision D-01)
 
 **Decision D-01 resolved:** payments are collected offline and admins update the
