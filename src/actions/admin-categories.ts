@@ -1,6 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
+import { updateTag } from "next/cache";
 
 import { db } from "@/lib/db";
 import { countCategoryCourses, findAdminCategoryTarget } from "@/lib/admin-categories";
@@ -95,6 +96,9 @@ export async function adminCreateCategoryAction(
       select: { id: true },
     });
 
+    // Category names ride inside the cached public catalog cards, so the
+    // "courses" tag is updated alongside the uncached filter options.
+    updateTag("courses");
     logger.info("Admin created category", {
       actingUserId: gate.actingUserId,
       categoryId: created.id,
@@ -150,6 +154,7 @@ export async function adminUpdateCategoryAction(
     throw error;
   }
 
+  updateTag("courses");
   logger.info("Admin updated category", {
     actingUserId: gate.actingUserId,
     categoryId: target.id,
@@ -189,6 +194,7 @@ export async function adminDeleteCategoryAction(
 
   await db.category.delete({ where: { id: target.id } });
 
+  updateTag("courses");
   logger.info("Admin deleted category", {
     actingUserId: gate.actingUserId,
     categoryId: target.id,
