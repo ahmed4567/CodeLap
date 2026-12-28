@@ -20,10 +20,7 @@ export const NOTIFICATION_TYPES = [
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
 export function isNotificationType(value: unknown): value is NotificationType {
-  return (
-    typeof value === "string" &&
-    (NOTIFICATION_TYPES as readonly string[]).includes(value)
-  );
+  return typeof value === "string" && (NOTIFICATION_TYPES as readonly string[]).includes(value);
 }
 
 export interface NotificationCopy {
