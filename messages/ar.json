@@ -455,6 +455,7 @@
       "applyFilters": "تطبيق",
       "clearFilters": "مسح",
       "grantCourse": "منح كورس",
+      "exportCsv": "تصدير المدفوعات CSV",
       "colUser": "المتعلم",
       "colCourse": "الكورس",
       "colStatus": "الحالة",
