@@ -3,6 +3,28 @@
 Notable changes to CodeLap, newest first. Task-level detail and per-PR
 histories live in `docs/TASK_TRACKER.md`.
 
+## 2026-12-29 — Financial report export (P6-04); Phase 6 complete
+
+- **`GET /api/admin/payments/export`** — the offline payments ledger
+  (decision D-01: payments collected offline) as a CSV download: 16
+  columns covering the payment, its enrollment, the learner, the course,
+  amount/currency/method/status, the refund date, reference, note, and
+  the recording admin. ADMIN-only, enforced server-side on every
+  request — route handlers bypass the admin layout's guard, so the role
+  check is self-contained (guests 401, every lower role 403).
+- **Filters** — `q` (learner name/email, course title/slug), `status`
+  (PAID|REFUNDED), `method`, and inclusive `from`/`to` UTC days on the
+  paid date; invalid values drop individually (the catalog parser
+  pattern), an inverted range drops both bounds.
+- **RFC 4180 CSV** — comma/quote/newline escaping with quotes doubled,
+  two-decimal money, ISO days, CRLF rows, and a UTF-8 BOM so Excel opens
+  Arabic content in one pass; the builder is a pure, unit-tested
+  module.
+- **"Export payments CSV" button** on the admin enrollments header,
+  localized in English + Arabic.
+- 13 new unit tests (244/244 passing); typecheck, lint, production
+  build, and live-database HTTP smoke all green.
+
 ## 2026-12-29 — Reviews & notifications UI (P6-05); README test credentials
 
 - **Moderation queue `/[locale]/admin/reviews`** — the P6-05 backend
