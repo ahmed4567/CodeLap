@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ArrowRight, Plus } from "lucide-react";
+import { ArrowRight, Download, Plus } from "lucide-react";
 
 import { EnrollmentsFilters } from "@/components/admin/enrollments-filters";
 import { EnrollmentsPagination } from "@/components/admin/enrollments-pagination";
@@ -82,18 +82,32 @@ export default async function AdminEnrollmentsPage({
             {t("resultCount", { count: listing.total })}
           </p>
         </div>
-        <Button
-          asChild
-          variant="outline"
-          size="sm"
-          className="ms-auto"
-          data-testid="admin-enrollments-new"
-        >
-          <Link href="/admin/enrollments/new">
-            <Plus aria-hidden className="h-4 w-4" />
-            {t("grantCourse")}
-          </Link>
-        </Button>
+        <div className="ms-auto flex flex-wrap items-center gap-2">
+          {/* Plain anchor: the export is an API route outside locale routing. */}
+          <Button
+            asChild
+            variant="outline"
+            size="sm"
+            data-testid="admin-payments-export"
+          >
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- file-download endpoint, not a navigable page */}
+            <a href="/api/admin/payments/export">
+              <Download aria-hidden className="h-4 w-4" />
+              {t("exportCsv")}
+            </a>
+          </Button>
+          <Button
+            asChild
+            variant="outline"
+            size="sm"
+            data-testid="admin-enrollments-new"
+          >
+            <Link href="/admin/enrollments/new">
+              <Plus aria-hidden className="h-4 w-4" />
+              {t("grantCourse")}
+            </Link>
+          </Button>
+        </div>
       </div>
 
       <EnrollmentsFilters locale={locale} query={query} />
