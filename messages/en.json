@@ -455,6 +455,7 @@
       "applyFilters": "Apply",
       "clearFilters": "Clear",
       "grantCourse": "Grant course",
+      "exportCsv": "Export payments CSV",
       "colUser": "Learner",
       "colCourse": "Course",
       "colStatus": "Status",
