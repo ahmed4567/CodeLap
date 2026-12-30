@@ -4,6 +4,10 @@
     "language": "Language",
     "switchLanguage": "Switch language"
   },
+  "Metadata": {
+    "defaultTitle": "CodeLap — Learn practical skills, your way",
+    "description": "Expert-led online courses with quizzes, progress tracking, and verifiable certificates. Enroll free or unlock premium courses."
+  },
   "Home": {
     "title": "Learn new skills, your way",
     "cta": "Explore Courses"
@@ -78,6 +82,7 @@
   },
   "Catalog": {
     "title": "Explore Courses",
+    "metaDescription": "Browse the CodeLap catalog: filter published courses by category, level, duration, rating and price, in English and Arabic.",
     "resultCount": "{count, plural, =0 {No courses} one {# course} other {# courses}} found",
     "searchPlaceholder": "Search courses, instructors, keywords…",
     "searchLabel": "Search courses",
@@ -273,6 +278,7 @@
   },
   "Pricing": {
     "title": "Simple pricing, serious learning",
+    "metaDescription": "CodeLap Plus plans — monthly or annual billing for subscription-eligible courses. Payments are collected offline.",
     "subtitle": "One subscription unlocks every subscription-eligible course on CodeLap. Pick the billing interval that suits you — switch or cancel anytime once checkout is live.",
     "intervalMonthly": "Monthly",
     "intervalAnnual": "Annual",
@@ -519,7 +525,7 @@
       "refunding": "Refunding…",
       "dangerHeading": "Delete enrollment",
       "deleteHelp": "Deleting removes the learner's access, their progress, and the recorded payment. Refund first if the money needs to stay on the books.",
-      "deleteConfirm": "Delete {user}'s enrollment in “{course}”?",
+      "deleteConfirm": "Delete {user}'s enrollment in “{course}”?”,
       "deleteYes": "Yes, delete",
       "deleteNo": "Cancel",
       "deleting": "Deleting…",
