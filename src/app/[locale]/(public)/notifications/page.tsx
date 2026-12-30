@@ -2,27 +2,18 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-import {
-  MarkAllReadButton,
-  MarkReadButton,
-} from "@/components/notifications/notification-actions";
+import { MarkAllReadButton, MarkReadButton } from "@/components/notifications/notification-actions";
 import { NotificationPreferencesForm } from "@/components/notifications/notification-preferences-form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
 import { requireAuthOrRedirect } from "@/lib/guards";
 import { notificationCopy } from "@/lib/notification-copy";
-import {
-  getNotificationPreferences,
-  listUserNotifications,
-} from "@/lib/notifications";
-import {
-  NOTIFICATIONS_PAGE_SIZE,
-  parseNotificationsQuery,
-} from "@/lib/validations/notifications";
+import { getNotificationPreferences, listUserNotifications } from "@/lib/notifications";
+import { NOTIFICATIONS_PAGE_SIZE, parseNotificationsQuery } from "@/lib/validations/notifications";
 
 export const metadata: Metadata = {
-  title: "Notifications — CodeLap",
+  title: "Notifications",
 };
 
 interface NotificationsPageProps {
@@ -37,10 +28,7 @@ interface NotificationsPageProps {
  * the type + locale-neutral params (lib/notification-copy.ts), so one
  * stored row serves English and Arabic users alike.
  */
-export default async function NotificationsPage({
-  params,
-  searchParams,
-}: NotificationsPageProps) {
+export default async function NotificationsPage({ params, searchParams }: NotificationsPageProps) {
   const { locale } = await params;
   setRequestLocale(locale);
   const user = await requireAuthOrRedirect();
