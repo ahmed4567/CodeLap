@@ -6,6 +6,11 @@
  * doubled, and rows end with CRLF. Money is written with a dot decimal
  * separator and exactly two decimals; dates as ISO calendar days — the CSV
  * is a data interchange format, never a localized presentation layer.
+ *
+ * P7-02: user-influenced free-text columns are additionally neutralized
+ * against spreadsheet formula injection (OWASP CSV injection): any value
+ * beginning with =, +, -, @, TAB, or CR is prefixed with a single quote
+ * so Excel/LibreOffice/Sheets render it as text instead of executing it.
  */
 
 export interface FinancePaymentRow {
@@ -55,6 +60,21 @@ function escapeCsvField(value: string): string {
   return value;
 }
 
+const FORMULA_PREFIX = /^[=+\-@\t\r]/;
+
+/**
+ * P7-02: neutralizes spreadsheet formula injection — free-text values that
+ * begin with a formula trigger character get a leading single quote, which
+ * Excel and friends render as literal text. Applied only to columns whose
+ * values are user-influenced (learner name/email, course title, admin-typed
+ * reference/note, recording admin name); machine-generated columns (ids,
+ * ISO dates, two-decimal amounts, enum names, slugs) are server-built and
+ * provably never begin with these characters.
+ */
+function neutralizeFormula(value: string): string {
+  return FORMULA_PREFIX.test(value) ? `'${value}` : value;
+}
+
 function isoDate(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
@@ -72,9 +92,9 @@ export function buildPaymentsCsv(rows: readonly FinancePaymentRow[]): string {
         row.paymentId,
         row.enrollmentId,
         isoDate(row.paidAt),
-        row.learnerName,
-        row.learnerEmail,
-        row.courseTitle,
+        neutralizeFormula(row.learnerName),
+        neutralizeFormula(row.learnerEmail),
+        neutralizeFormula(row.courseTitle),
         row.courseSlug,
         row.coursePricingModel,
         formatAmount(row.amount),
@@ -82,9 +102,9 @@ export function buildPaymentsCsv(rows: readonly FinancePaymentRow[]): string {
         row.method,
         row.status,
         row.refundedAt ? isoDate(row.refundedAt) : "",
-        row.reference ?? "",
-        row.note ?? "",
-        row.recordedByName ?? "",
+        neutralizeFormula(row.reference ?? ""),
+        neutralizeFormula(row.note ?? ""),
+        neutralizeFormula(row.recordedByName ?? ""),
       ]
         .map(escapeCsvField)
         .join(","),
