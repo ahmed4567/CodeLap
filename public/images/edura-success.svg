@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 320" role="img" aria-labelledby="title desc">
+  <title id="title">Successful learner giving a thumbs up</title>
+  <desc id="desc">Flat illustration of a smiling learner in glasses and a yellow sweater giving a thumbs up.</desc>
+
+  <!-- ground shadow -->
+  <ellipse cx="130" cy="310" rx="86" ry="10" fill="#17143f" opacity="0.08"/>
+
+  <!-- torso: yellow sweater -->
+  <path d="M66 176 Q66 132 106 128 L154 128 Q194 132 194 176 L198 314 L62 314 Z" fill="#f2c14e"/>
+
+  <!-- sweater knit lines -->
+  <g opacity="0.12" stroke="#d9a63c" stroke-width="6" stroke-linecap="round">
+    <path d="M92 200 L168 200"/>
+    <path d="M88 252 L172 252"/>
+    <path d="M84 286 L176 286"/>
+  </g>
+
+  <!-- collar -->
+  <path d="M104 126 Q130 150 156 126 L156 138 Q130 162 104 138 Z" fill="#faf8ef"/>
+  <path d="M104 124 Q130 146 156 124" fill="none" stroke="#d9a63c" stroke-width="7" stroke-linecap="round"/>
+
+  <!-- left arm bent, hand resting on the hip -->
+  <path d="M74 152 C54 176 46 208 52 238" fill="none" stroke="#f2c14e" stroke-width="24" stroke-linecap="round"/>
+  <circle cx="58" cy="246" r="12" fill="#f4c9a0"/>
+
+  <!-- right arm raised with a thumbs-up fist beside the head -->
+  <path d="M186 150 C206 152 216 170 220 190" fill="none" stroke="#f2c14e" stroke-width="24" stroke-linecap="round"/>
+  <path d="M220 190 C226 172 228 156 226 142" fill="none" stroke="#f2c14e" stroke-width="22" stroke-linecap="round"/>
+  <!-- fist -->
+  <circle cx="228" cy="134" r="15" fill="#f4c9a0"/>
+  <!-- thumb pointing up -->
+  <rect x="222" y="100" width="13" height="30" rx="6.5" fill="#f4c9a0" transform="rotate(8 228 115)"/>
+  <!-- fist grip line -->
+  <path d="M216 140 Q228 148 240 140" fill="none" stroke="#eab686" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- neck -->
+  <rect x="118" y="104" width="24" height="30" rx="9" fill="#f4c9a0"/>
+
+  <!-- ears -->
+  <circle cx="86" cy="86" r="10" fill="#f4c9a0"/>
+  <circle cx="174" cy="86" r="10" fill="#f4c9a0"/>
+
+  <!-- face -->
+  <circle cx="130" cy="76" r="48" fill="#f4c9a0"/>
+
+  <!-- hair: one connected mass with a side part -->
+  <path d="M84 74 Q84 24 130 24 Q176 24 176 74 Q176 84 170 92 Q168 66 150 54 Q136 46 112 52 Q92 58 86 84 Q84 80 84 74 Z" fill="#221a39"/>
+  <path d="M84 74 Q86 88 92 94 L84 74 Z" fill="#221a39"/>
+
+  <!-- eyebrows -->
+  <path d="M104 66 Q112 61 120 66" fill="none" stroke="#221a39" stroke-width="4" stroke-linecap="round"/>
+  <path d="M140 66 Q148 61 156 66" fill="none" stroke="#221a39" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- glasses -->
+  <g fill="none" stroke="#221a39" stroke-width="4">
+    <circle cx="112" cy="78" r="15"/>
+    <circle cx="148" cy="78" r="15"/>
+    <path d="M127 78 L133 78"/>
+    <path d="M97 76 L88 74"/>
+    <path d="M163 76 L172 74"/>
+  </g>
+  <!-- eyes behind lenses -->
+  <circle cx="112" cy="80" r="4.5" fill="#221a39"/>
+  <circle cx="148" cy="80" r="4.5" fill="#221a39"/>
+  <circle cx="114" cy="78" r="1.5" fill="#ffffff"/>
+  <circle cx="150" cy="78" r="1.5" fill="#ffffff"/>
+
+  <!-- blush -->
+  <ellipse cx="98" cy="94" rx="8" ry="5" fill="#f2b6a0" opacity="0.7"/>
+  <ellipse cx="162" cy="94" rx="8" ry="5" fill="#f2b6a0" opacity="0.7"/>
+
+  <!-- smile -->
+  <path d="M118 100 Q130 110 142 100" fill="none" stroke="#221a39" stroke-width="4" stroke-linecap="round"/>
+</svg>
