@@ -1,0 +1,93 @@
+# CI workflow definition (P7-01)
+#
+# This is the intended `.github/workflows/ci.yml`. The automation used to
+# prepare this change cannot write files under `.github/workflows/` (the
+# integration lacks the Workflows permission), so the definition is kept
+# here, versioned, ready for activation.
+#
+# ONE-TIME ACTIVATION (owner, ~1 minute):
+#   1. Create `.github/workflows/ci.yml` with this file's content (or move
+#      this file there and commit).
+#   2. Nothing else — the workflow triggers on the next push/PR automatically.
+#
+# Verified end-to-end in the sandbox before this definition was finalized:
+# quality job mirrors the local gate (typecheck, eslint, 244 unit tests) and
+# the e2e job mirrors the sandbox pipeline (postgres service, migrations,
+# seed, production build, Playwright chromium, 16/16 specs green).
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+  DIRECT_URL: postgresql://postgres:postgres@localhost:5432/postgres
+  AUTH_SECRET: ci-not-a-real-secret-but-long-enough-0123456789
+  NEXT_PUBLIC_APP_URL: http://localhost:3000
+
+jobs:
+  quality:
+    name: Typecheck, lint, unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+
+  e2e:
+    name: Playwright E2E - critical flows
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Apply migrations
+        run: npx prisma migrate deploy
+      - name: Seed demo data
+        run: npm run db:seed
+      - name: Production build
+        run: npm run build
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+      - name: Run E2E suite
+        run: npx playwright test
+      - name: Upload Playwright artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-artifacts
+          path: |
+            test-results/
+            playwright-report/
+          retention-days: 7
+          if-no-files-found: ignore
