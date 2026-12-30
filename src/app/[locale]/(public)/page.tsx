@@ -5,6 +5,8 @@ import Image from "next/image";
 import { Users, Presentation, Clock3, Heart, Waves, Play } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { JsonLd } from "@/components/seo/json-ld";
+import { organizationJsonLd, siteUrl, websiteJsonLd } from "@/lib/seo";
 
 export default function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = use(params);
@@ -14,6 +16,10 @@ export default function HomePage({ params }: { params: Promise<{ locale: string 
 
   return (
     <main className="min-h-screen bg-[#ffe1db] p-3 sm:p-6 lg:p-10">
+      {/* Structured data (P7-03): Organization + WebSite entities, rendered in
+          the locale the crawler fetches. */}
+      <JsonLd data={organizationJsonLd(siteUrl())} />
+      <JsonLd data={websiteJsonLd(siteUrl(), locale)} />
       <div className="mx-auto min-h-[850px] max-w-[1440px] bg-[#faf8ef] px-6 py-8 sm:px-10 lg:px-16">
         {/* HERO */}
         <section className="grid items-center gap-10 pt-16 pb-16 lg:grid-cols-[1.1fr_1fr_0.65fr] lg:gap-5 lg:pt-20">
@@ -61,10 +67,11 @@ export default function HomePage({ params }: { params: Promise<{ locale: string 
             {/* Main student image */}
             <div className="relative z-10 h-[95%] w-full">
               <Image
-                src="/images/edura-student.png"
-                alt="Student holding books"
+                src="/images/edura-student.svg"
+                alt="Illustration of a student carrying books and a backpack"
                 fill
                 priority
+                unoptimized
                 className="object-contain object-bottom"
                 sizes="(max-width: 768px) 100vw, 420px"
               />
@@ -90,9 +97,10 @@ export default function HomePage({ params }: { params: Promise<{ locale: string 
           <div className="mx-auto w-full max-w-[220px] lg:ml-auto">
             <div className="relative mb-8 h-[170px] w-full overflow-hidden rounded-t-[100px] bg-[#91d1e9]">
               <Image
-                src="/images/edura-success.png"
-                alt="Happy successful student"
+                src="/images/edura-success.svg"
+                alt="Illustration of a successful learner giving a thumbs up"
                 fill
+                unoptimized
                 className="object-contain object-bottom"
                 sizes="220px"
               />
@@ -141,4 +149,3 @@ export default function HomePage({ params }: { params: Promise<{ locale: string 
       </div>
     </main>
   );
-}
