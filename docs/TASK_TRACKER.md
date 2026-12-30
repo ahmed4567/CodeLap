@@ -11,7 +11,7 @@
 | --- | --- |
 | NOT_STARTED | Not begun |
 | IN_PROGRESS | Actively being implemented |
-| BLOCKED | Waiting for a decision, dependency, or environment access |
+| BLOCKED | Waiting on a decision, dependency, or environment access |
 | IN_REVIEW | Implemented, awaiting verification / merge |
 | COMPLETED | Acceptance criteria met and verified |
 | DEFERRED | Decided out of MVP scope (owner decision); revisit post-MVP |
