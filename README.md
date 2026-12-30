@@ -59,7 +59,7 @@ npm run smoke:prod -- https://your-production-url
 ## Scripts
 
 | Command                            | Purpose                                                                          |
-| ---------------------------------- | ------------------------------------------------------------------------------- |
+| ---------------------------------- | -------------------------------------------------------------------------------- |
 | `npm run dev`                      | Development server                                                               |
 | `npm run build` / `npm start`      | Production build / serve                                                         |
 | `npm run typecheck`                | `tsc --noEmit`                                                                   |
