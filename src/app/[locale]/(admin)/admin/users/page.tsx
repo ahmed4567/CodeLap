@@ -12,7 +12,7 @@ import { parseAdminUsersQuery } from "@/lib/validations/admin-users";
 import { Link } from "@/i18n/navigation";
 
 export const metadata: Metadata = {
-  title: "Users — Admin — CodeLap",
+  title: "Users — Admin",
 };
 
 interface AdminUsersPageProps {
@@ -70,7 +70,7 @@ export default async function AdminUsersPage({ params, searchParams }: AdminUser
         >
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b bg-muted/40 text-start">
+              <tr className="bg-muted/40 border-b text-start">
                 <th scope="col" className="px-4 py-3 text-start font-medium">
                   {t("colUser")}
                 </th>
@@ -110,14 +110,10 @@ export default async function AdminUsersPage({ params, searchParams }: AdminUser
                         >
                           {user.name}
                           {user.id === viewer.id ? (
-                            <span className="text-muted-foreground ms-1 text-xs">
-                              ({t("you")})
-                            </span>
+                            <span className="text-muted-foreground ms-1 text-xs">({t("you")})</span>
                           ) : null}
                         </Link>
-                        <span className="text-muted-foreground truncate text-xs">
-                          {user.email}
-                        </span>
+                        <span className="text-muted-foreground truncate text-xs">{user.email}</span>
                       </span>
                     </div>
                   </td>
