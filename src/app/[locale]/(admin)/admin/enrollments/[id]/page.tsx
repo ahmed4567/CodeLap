@@ -15,7 +15,7 @@ import { requireRoleOrRedirect } from "@/lib/guards";
 import { Link } from "@/i18n/navigation";
 
 export const metadata: Metadata = {
-  title: "Enrollment — Admin — CodeLap",
+  title: "Enrollment — Admin",
 };
 
 interface AdminEnrollmentDetailPageProps {
