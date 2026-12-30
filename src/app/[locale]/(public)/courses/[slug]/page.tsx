@@ -13,7 +13,9 @@ import { HelpfulVoteButton } from "@/components/catalog/helpful-vote-button";
 import { ReviewForm } from "@/components/catalog/review-form";
 import { StarRating } from "@/components/catalog/star-rating";
 import { formatPrice } from "@/components/catalog/course-card";
+import { JsonLd } from "@/components/seo/json-ld";
 import { getCourseBySlug, getEnrollment } from "@/lib/catalog";
+import { courseJsonLd, siteUrl } from "@/lib/seo";
 import { getSessionUser } from "@/lib/guards";
 import { isCourseSaved } from "@/lib/learning";
 import { getUserCourseReview, listPublishedReviews } from "@/lib/reviews";
@@ -33,12 +35,32 @@ const cachedGetCourseBySlug = unstable_cache(
 export async function generateMetadata({
   params,
 }: Pick<CoursePageProps, "params">): Promise<Metadata> {
-  const { slug } = await params;
+  const { locale, slug } = await params;
   const course = await cachedGetCourseBySlug(slug);
-  if (!course) return { title: "Course not found — CodeLap" };
+  if (!course) return { title: "Course not found", robots: { index: false } };
+  const canonical = `/${locale}/courses/${slug}`;
   return {
-    title: `${course.title} — CodeLap`,
+    title: course.title,
     description: course.shortDescription,
+    alternates: {
+      canonical,
+      languages: {
+        en: `/en/courses/${slug}`,
+        ar: `/ar/courses/${slug}`,
+      },
+    },
+    openGraph: {
+      type: "website",
+      title: course.title,
+      description: course.shortDescription,
+      url: canonical,
+      locale: locale === "ar" ? "ar_EG" : "en_US",
+    },
+    twitter: {
+      card: "summary",
+      title: course.title,
+      description: course.shortDescription,
+    },
   };
 }
 
@@ -79,6 +101,23 @@ export default async function CoursePage({ params, searchParams }: CoursePagePro
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
+      {/* Structured data (P7-03): schema.org Course, priced per the
+          server-side pricing model. */}
+      <JsonLd
+        data={courseJsonLd(
+          {
+            slug: course.slug,
+            title: course.title,
+            shortDescription: course.shortDescription,
+            pricingModel: course.pricingModel,
+            price: course.price,
+            currency: course.currency,
+            language: course.language,
+          },
+          siteUrl(),
+          locale,
+        )}
+      />
       {/* Header */}
       <div className="mb-8">
         <div className="mb-2 flex flex-wrap items-center gap-2">
@@ -247,9 +286,7 @@ export default async function CoursePage({ params, searchParams }: CoursePagePro
                           viewerVoted={review.viewerVoted}
                         />
                       ) : review.helpfulCount > 0 ? (
-                        <span className="text-muted-foreground text-xs">
-                          {review.helpfulCount}
-                        </span>
+                        <span className="text-muted-foreground text-xs">{review.helpfulCount}</span>
                       ) : null}
                     </div>
                   </li>
