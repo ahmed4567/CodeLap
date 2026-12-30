@@ -14,13 +14,29 @@ import {
 } from "@/lib/catalog";
 import { parseCatalogQuery } from "@/lib/validations/catalog";
 
-export const metadata: Metadata = {
-  title: "Courses — CodeLap",
-};
-
 interface CoursesPageProps {
   params: Promise<{ locale: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+/**
+ * Locale-aware metadata (P7-03): the root template appends “— CodeLap”;
+ * canonical + hreflang alternates resolve against the root metadataBase.
+ */
+export async function generateMetadata({
+  params,
+}: Pick<CoursesPageProps, "params">): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "Catalog" });
+  const path = `/${locale}/courses`;
+  return {
+    title: t("title"),
+    description: t("metaDescription"),
+    alternates: {
+      canonical: path,
+      languages: { en: "/en/courses", ar: "/ar/courses" },
+    },
+  };
 }
 
 const cachedListCourses = unstable_cache(
