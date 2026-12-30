@@ -7,15 +7,31 @@ import { getSessionUser } from "@/lib/guards";
 import { annualSavingsPercent, effectiveMonthlyPrice } from "@/lib/pricing";
 import { listActivePlans, type PlanView } from "@/lib/plans";
 
-export const metadata: Metadata = {
-  title: "Pricing — CodeLap",
-};
+/**
+ * Locale-aware metadata (P7-03): the root template appends “— CodeLap”;
+ * canonical + hreflang alternates resolve against the root metadataBase.
+ */
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "Pricing" });
+  return {
+    title: t("title"),
+    description: t("metaDescription"),
+    alternates: {
+      canonical: `/${locale}/pricing`,
+      languages: { en: "/en/pricing", ar: "/ar/pricing" },
+    },
+  };
+}
 
-const cachedListActivePlans = unstable_cache(
-  async () => listActivePlans(),
-  ["pricing-plan-list"],
-  { revalidate: 60, tags: ["plans"] },
-);
+const cachedListActivePlans = unstable_cache(async () => listActivePlans(), ["pricing-plan-list"], {
+  revalidate: 60,
+  tags: ["plans"],
+});
 
 /**
  * Pricing page (P5-01): server-rendered plans straight from the database.

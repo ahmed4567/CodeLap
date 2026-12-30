@@ -16,7 +16,7 @@ import { requireRoleOrRedirect } from "@/lib/guards";
 import { Link } from "@/i18n/navigation";
 
 export const metadata: Metadata = {
-  title: "Course — Admin — CodeLap",
+  title: "Course — Admin",
 };
 
 interface AdminCourseDetailPageProps {
@@ -42,10 +42,7 @@ export default async function AdminCourseDetailPage({ params }: AdminCourseDetai
   await requireRoleOrRedirect("ADMIN");
   const t = await getTranslations({ locale, namespace: "Admin.courses" });
 
-  const [course, categories] = await Promise.all([
-    getAdminCourseDetail(id),
-    listCategoryOptions(),
-  ]);
+  const [course, categories] = await Promise.all([getAdminCourseDetail(id), listCategoryOptions()]);
   if (!course) notFound();
 
   const dateFormat = new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : locale, {
@@ -105,7 +102,10 @@ export default async function AdminCourseDetailPage({ params }: AdminCourseDetai
           </h1>
           <p className="text-muted-foreground mt-1 text-sm">/{course.slug}</p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
-            <Badge variant={statusBadgeVariant(course.status)} data-testid="admin-course-detail-status">
+            <Badge
+              variant={statusBadgeVariant(course.status)}
+              data-testid="admin-course-detail-status"
+            >
               {t(`statuses.${course.status}`)}
             </Badge>
             <Badge variant="outline" data-testid="admin-course-detail-category">
@@ -167,7 +167,10 @@ export default async function AdminCourseDetailPage({ params }: AdminCourseDetai
           </CardHeader>
           <CardContent>
             {course.sections.length === 0 ? (
-              <p className="text-muted-foreground text-sm" data-testid="admin-course-curriculum-empty">
+              <p
+                className="text-muted-foreground text-sm"
+                data-testid="admin-course-curriculum-empty"
+              >
                 {t("curriculumEmpty")}
               </p>
             ) : (
@@ -237,7 +240,8 @@ export default async function AdminCourseDetailPage({ params }: AdminCourseDetai
                   level: course.level,
                   estimatedMinutes: course.estimatedMinutes,
                   language: course.language,
-                  pricingModel: course.pricingModel === "SUBSCRIPTION" ? "FREE" : course.pricingModel,
+                  pricingModel:
+                    course.pricingModel === "SUBSCRIPTION" ? "FREE" : course.pricingModel,
                   price: course.price,
                 }}
               />

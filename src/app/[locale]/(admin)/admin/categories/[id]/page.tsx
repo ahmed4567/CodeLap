@@ -13,7 +13,7 @@ import { requireRoleOrRedirect } from "@/lib/guards";
 import { Link } from "@/i18n/navigation";
 
 export const metadata: Metadata = {
-  title: "Category — Admin — CodeLap",
+  title: "Category — Admin",
 };
 
 interface AdminCategoryDetailPageProps {
@@ -75,9 +75,7 @@ export default async function AdminCategoryDetailPage({ params }: AdminCategoryD
             </Badge>
           </div>
           {category.description ? (
-            <p className="text-muted-foreground mt-3 max-w-2xl text-sm">
-              {category.description}
-            </p>
+            <p className="text-muted-foreground mt-3 max-w-2xl text-sm">{category.description}</p>
           ) : null}
           <p className="text-muted-foreground mt-2 text-sm">
             {t("createdLabel", { date: dateFormat.format(category.createdAt) })}
@@ -164,7 +162,10 @@ export default async function AdminCategoryDetailPage({ params }: AdminCategoryD
                 ) : (
                   <ul className="grid gap-2" data-testid="admin-category-courses-list">
                     {category.courses.map((course) => (
-                      <li key={course.id} className="flex items-center justify-between gap-2 text-sm">
+                      <li
+                        key={course.id}
+                        className="flex items-center justify-between gap-2 text-sm"
+                      >
                         <Link
                           href={`/admin/courses/${course.id}`}
                           className="font-medium hover:underline"

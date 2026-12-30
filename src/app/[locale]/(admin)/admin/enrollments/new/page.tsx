@@ -9,7 +9,7 @@ import { requireRoleOrRedirect } from "@/lib/guards";
 import { Link } from "@/i18n/navigation";
 
 export const metadata: Metadata = {
-  title: "Grant course — Admin — CodeLap",
+  title: "Grant course — Admin",
 };
 
 interface AdminEnrollmentNewPageProps {

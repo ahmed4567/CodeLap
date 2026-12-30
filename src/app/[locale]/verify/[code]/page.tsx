@@ -17,7 +17,7 @@ export async function generateMetadata({
 }: Pick<VerifyPageProps, "params">): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "Verify" });
-  return { title: `${t("title")} — CodeLap` };
+  return { title: t("title") };
 }
 
 /**
@@ -85,9 +85,7 @@ export default async function VerifyPage({ params }: VerifyPageProps) {
 
           {!certificate.revokedAt ? (
             <Button variant="outline" asChild>
-              <a href={`/api/certificates/${certificate.verificationId}/pdf`}>
-                {t("downloadPdf")}
-              </a>
+              <a href={`/api/certificates/${certificate.verificationId}/pdf`}>{t("downloadPdf")}</a>
             </Button>
           ) : null}
         </CardContent>

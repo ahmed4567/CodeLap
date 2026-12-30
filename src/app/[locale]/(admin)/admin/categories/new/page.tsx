@@ -8,7 +8,7 @@ import { requireRoleOrRedirect } from "@/lib/guards";
 import { Link } from "@/i18n/navigation";
 
 export const metadata: Metadata = {
-  title: "New category — Admin — CodeLap",
+  title: "New category — Admin",
 };
 
 interface AdminCategoryNewPageProps {

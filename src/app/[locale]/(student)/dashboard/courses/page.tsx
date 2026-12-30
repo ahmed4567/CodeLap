@@ -6,7 +6,7 @@ import { getMyCourses, getWishlist } from "@/lib/learning";
 import { MyCoursesTabs } from "@/components/student/my-courses-tabs";
 
 export const metadata: Metadata = {
-  title: "My Courses — CodeLap",
+  title: "My Courses",
 };
 
 /** My Courses page (P3-05): all / in progress / completed / saved tabs. */
@@ -22,10 +22,7 @@ export default async function MyCoursesPage({
   const t = await getTranslations({ locale, namespace: "Student" });
 
   const user = await getSessionUser();
-  const [courses, wishlist] = await Promise.all([
-    getMyCourses(user!.id),
-    getWishlist(user!.id),
-  ]);
+  const [courses, wishlist] = await Promise.all([getMyCourses(user!.id), getWishlist(user!.id)]);
 
   const { tab } = await searchParams;
   const activeTab =

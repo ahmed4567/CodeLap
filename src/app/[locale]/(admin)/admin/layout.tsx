@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { signOutAction } from "@/actions/auth";
@@ -7,6 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { initials } from "@/lib/admin-stats-math";
 import { requireRoleOrRedirect } from "@/lib/guards";
+
+/** Private area: never indexed (P7-03). */
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 /**
  * Admin area layout (P6-01): ADMIN-only — the guard rejects guests and every

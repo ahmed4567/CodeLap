@@ -13,7 +13,7 @@ import { requireRoleOrRedirect } from "@/lib/guards";
 import { parseAdminEnrollmentsQuery } from "@/lib/validations/admin-enrollments";
 
 export const metadata: Metadata = {
-  title: "Enrollments — Admin — CodeLap",
+  title: "Enrollments — Admin",
 };
 
 interface AdminEnrollmentsPageProps {
@@ -84,24 +84,14 @@ export default async function AdminEnrollmentsPage({
         </div>
         <div className="ms-auto flex flex-wrap items-center gap-2">
           {/* Plain anchor: the export is an API route outside locale routing. */}
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            data-testid="admin-payments-export"
-          >
+          <Button asChild variant="outline" size="sm" data-testid="admin-payments-export">
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- file-download endpoint, not a navigable page */}
             <a href="/api/admin/payments/export">
               <Download aria-hidden className="h-4 w-4" />
               {t("exportCsv")}
             </a>
           </Button>
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            data-testid="admin-enrollments-new"
-          >
+          <Button asChild variant="outline" size="sm" data-testid="admin-enrollments-new">
             <Link href="/admin/enrollments/new">
               <Plus aria-hidden className="h-4 w-4" />
               {t("grantCourse")}
