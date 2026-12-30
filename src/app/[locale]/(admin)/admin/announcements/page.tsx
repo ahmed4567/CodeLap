@@ -7,7 +7,7 @@ import { requireRoleOrRedirect } from "@/lib/guards";
 import { listRecentAnnouncements } from "@/lib/notifications";
 
 export const metadata: Metadata = {
-  title: "Announcements — Admin — CodeLap",
+  title: "Announcements — Admin",
 };
 
 interface AdminAnnouncementsPageProps {
@@ -21,9 +21,7 @@ interface AdminAnnouncementsPageProps {
  * their recipient counts. The (admin) layout guards ADMIN on every request;
  * the page re-checks as defense in depth.
  */
-export default async function AdminAnnouncementsPage({
-  params,
-}: AdminAnnouncementsPageProps) {
+export default async function AdminAnnouncementsPage({ params }: AdminAnnouncementsPageProps) {
   const { locale } = await params;
   setRequestLocale(locale);
   await requireRoleOrRedirect("ADMIN");

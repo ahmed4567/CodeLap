@@ -26,7 +26,7 @@ import { completionRate, dayPart } from "@/lib/admin-stats-math";
 import { requireRoleOrRedirect } from "@/lib/guards";
 
 export const metadata: Metadata = {
-  title: "Admin — CodeLap",
+  title: "Admin",
 };
 
 /**
