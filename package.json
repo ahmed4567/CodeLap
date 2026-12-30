@@ -24,6 +24,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "db:seed": "tsx prisma/seed.ts",
+    "db:backup": "node scripts/backup-db.mjs",
+    "db:restore": "node scripts/backup-db.mjs --restore",
+    "smoke:prod": "node scripts/production-smoke.mjs",
     "postinstall": "prisma generate",
     "prepare": "husky"
   },
