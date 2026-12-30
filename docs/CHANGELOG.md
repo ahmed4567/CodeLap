@@ -3,6 +3,37 @@
 Notable changes to CodeLap, newest first. Task-level detail and per-PR
 histories live in `docs/TASK_TRACKER.md`.
 
+## 2026-12-30 — Production deployment tooling (P7-04)
+
+- **Runbook** (`docs/DEPLOYMENT.md`): end-to-end production deployment —
+  Supabase prod project (transaction-pooler `DATABASE_URL`, direct
+  `DIRECT_URL`), `prisma migrate deploy` + strong-`ADMIN_PASSWORD` seed,
+  the Vercel env-var table (Production + Preview scopes), Upstash Redis,
+  SMTP, backups (Supabase daily/PITR tiers + the portable script),
+  rollback axes, operational security notes, and the one-time owner
+  checklist. The acceptance criterion is one command:
+  `npm run smoke:prod -- https://<production-url>` exiting 0.
+- **`GET /api/health`**: public liveness + database probe (200
+  `{"status":"ok","db":"up"}` / 503 `{"status":"unhealthy","db":"down"}`) —
+  `force-dynamic`, rides the lazy env/Prisma proxy, proves the deployment's
+  env wiring in a single request. Monitoring hook for P7-05.
+- **`npm run smoke:prod`** (`scripts/production-smoke.mjs`): 14
+  unauthenticated checks — health wiring, both locales, seeded catalog,
+  sitemap + hreflang, Course JSON-LD, guest guards on private areas,
+  graceful 404s on unknown certificate IDs; timings, `--json` output,
+  CI-friendly exit codes. Verified 14/14 against `next start` on the
+  seeded database.
+- **`npm run db:backup` / `db:restore`** (`scripts/backup-db.mjs`):
+  portable logical backup as one self-contained JSON file — pure Node (no
+  pg_dump), values in PostgreSQL's canonical text representation, FK-safe
+  deterministic order, transactional restore with sequence realignment.
+  Round-trip verified: 25 tables / 177 rows identical after restore into a
+  freshly migrated second database (`scripts/roundtrip-verify.mjs`).
+- README gained a production-deployment section; `.env.example` gained
+  production annotations; `backups/` is gitignored. 300/300 unit tests,
+  16/16 E2E, zero-env build green. Remaining for completion: the owner's
+  one-time console steps + the live smoke run (runbook §10).
+
 ## 2026-12-30 — Performance + SEO (P7-03)
 
 - **Metadata**: locale-aware default title + description, the
