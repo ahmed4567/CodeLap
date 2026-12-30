@@ -12,6 +12,8 @@ declare module "@auth/core/types" {
   interface User {
     role?: Role;
     status?: UserStatus;
+    /** P7-02: password stamp computed in authorize() and fixed into the JWT. */
+    pwStamp?: string;
   }
 }
 
@@ -20,5 +22,7 @@ declare module "@auth/core/jwt" {
     id?: string;
     role?: Role;
     status?: UserStatus;
+    /** P7-02: password-stamp claim — invalidates sessions after a reset. */
+    pw?: string;
   }
 }
