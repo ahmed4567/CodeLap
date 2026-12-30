@@ -525,7 +525,7 @@
       "refunding": "Refunding…",
       "dangerHeading": "Delete enrollment",
       "deleteHelp": "Deleting removes the learner's access, their progress, and the recorded payment. Refund first if the money needs to stay on the books.",
-      "deleteConfirm": "Delete {user}'s enrollment in “{course}”?”,
+      "deleteConfirm": "Delete {user}'s enrollment in “{course}”?",
       "deleteYes": "Yes, delete",
       "deleteNo": "Cancel",
       "deleting": "Deleting…",
