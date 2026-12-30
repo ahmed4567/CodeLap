@@ -3,6 +3,34 @@
 Notable changes to CodeLap, newest first. Task-level detail and per-PR
 histories live in `docs/TASK_TRACKER.md`.
 
+## 2026-12-30 — Performance + SEO (P7-03)
+
+- **Metadata**: locale-aware default title + description, the
+  `%s — CodeLap` title template (hardcoded suffixes stripped from 19 pages),
+  Open Graph + Twitter card defaults, and `metadataBase` from
+  `NEXT_PUBLIC_APP_URL` — all in the root `[locale]` layout. Catalog,
+  pricing, and course-details pages emit locale-aware titles/descriptions
+  with canonical + hreflang (en/ar) alternates and per-page OG.
+- **Structured data**: JSON-LD via pure builders in `src/lib/seo.ts` and the
+  server component `src/components/seo/json-ld.tsx` — Organization + WebSite
+  on the home page; schema.org Course on course details with the offer
+  derived server-side (FREE → 0, PREMIUM → stored price, SUBSCRIPTION →
+  category-only).
+- **`sitemap.xml`** (dynamic + hourly cached course refs): home/courses/pricing
+  and every PUBLISHED course in both locales with hreflang alternates and
+  lastModified. **`robots.txt`**: public content crawlable; `/api/` and the
+  locale-prefixed private areas (`/*/admin`, `/*/learn`, `/*/dashboard`,
+  `/*/notifications`, the four auth pages) disallowed.
+- **Images**: the never-committed hero PNGs (404 since the landing replica
+  landed) are replaced by flat SVG illustrations
+  (`public/images/edura-student.svg`, `edura-success.svg`) — tiny,
+  resolution-independent, text-pushable; hero `priority`, success card
+  lazy-loads. Private areas (admin, student, notifications, auth pages)
+  are now `noindex`.
+- 12 new unit tests (`src/lib/seo.test.ts`) → **300/300 passing**; `tsc` and
+  `eslint` clean; zero-env production build green; live smoke (robots,
+  sitemap, JSON-LD, canonical/hreflang, SVGs) and **16/16 E2E** specs green.
+
 ## 2026-12-30 — Security review + hardening (P7-02)
 
 - **`docs/SECURITY_REVIEW.md`** — the full P7-02 review: authorization
