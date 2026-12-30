@@ -3,6 +3,27 @@
 Notable changes to CodeLap, newest first. Task-level detail and per-PR
 histories live in `docs/TASK_TRACKER.md`.
 
+## 2026-12-30 — Security review + hardening (P7-02)
+
+- **`docs/SECURITY_REVIEW.md`** — the full P7-02 review: authorization
+  matrix for all 29 server actions and both API routes (passes), a
+  19-item findings register with severity and disposition, the production
+  deployment requirements, and the residual-risk statement.
+- **3 HIGH findings fixed**: the SMTP-less password-reset fallback no longer
+  logs the raw reset token in production; a password stamp
+  (`src/lib/session-stamp.ts`) in the JWT invalidates every session issued
+  before a password reset; the login throttle now runs per-IP alongside
+  per-email (closes password spraying).
+- **4 medium fixes**: timing-equalized login for unknown emails (dummy
+  bcrypt compare); OWASP CSV formula-injection neutralization on the
+  six user-influenced columns of the payments export; HTML escaping for
+  every interpolated value in the hand-built emails; the `progress`
+  rate-limit bucket wired into the five previously unthrottled learning
+  actions (with `rate_limited` reported accurately instead of a mislabeled
+  `not_found`).
+- 44 new unit tests → **288/288 passing**; `tsc --noEmit` and `eslint .`
+  clean.
+
 ## 2026-12-30 — E2E critical flows + CI pipeline definition (P7-01)
 
 - **`tests/e2e/p7-01-critical-flows.spec.ts`** — 4 self-contained
