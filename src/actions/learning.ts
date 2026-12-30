@@ -17,7 +17,10 @@ export type MarkCompleteResult =
 
 export type ProgressResult =
   | { ok: true }
-  | { ok: false; error: "unauthenticated" | "not_enrolled" | "not_found" | "invalid" | "rate_limited" };
+  | {
+      ok: false;
+      error: "unauthenticated" | "not_enrolled" | "not_found" | "invalid" | "rate_limited";
+    };
 
 async function clientIdentifier(): Promise<string> {
   const headerList = await headers();
