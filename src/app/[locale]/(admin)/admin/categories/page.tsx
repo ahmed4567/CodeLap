@@ -12,7 +12,7 @@ import { parseAdminCategoriesQuery } from "@/lib/validations/admin-categories";
 import { Link } from "@/i18n/navigation";
 
 export const metadata: Metadata = {
-  title: "Categories — Admin — CodeLap",
+  title: "Categories — Admin",
 };
 
 interface AdminCategoriesPageProps {
@@ -74,7 +74,7 @@ export default async function AdminCategoriesPage({
         >
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b bg-muted/40 text-start">
+              <tr className="bg-muted/40 border-b text-start">
                 <th scope="col" className="px-4 py-3 text-start font-medium">
                   {t("colCategory")}
                 </th>
