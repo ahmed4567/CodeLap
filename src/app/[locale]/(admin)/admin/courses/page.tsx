@@ -13,7 +13,7 @@ import { parseAdminCoursesQuery } from "@/lib/validations/admin-courses";
 import { Link } from "@/i18n/navigation";
 
 export const metadata: Metadata = {
-  title: "Courses — Admin — CodeLap",
+  title: "Courses — Admin",
 };
 
 interface AdminCoursesPageProps {
@@ -40,10 +40,7 @@ export default async function AdminCoursesPage({ params, searchParams }: AdminCo
   const t = await getTranslations({ locale, namespace: "Admin.courses" });
 
   const query = parseAdminCoursesQuery(await searchParams);
-  const [listing, categories] = await Promise.all([
-    listAdminCourses(query),
-    listCategoryOptions(),
-  ]);
+  const [listing, categories] = await Promise.all([listAdminCourses(query), listCategoryOptions()]);
 
   const dateFormat = new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : locale, {
     dateStyle: "medium",
@@ -82,7 +79,7 @@ export default async function AdminCoursesPage({ params, searchParams }: AdminCo
         >
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b bg-muted/40 text-start">
+              <tr className="bg-muted/40 border-b text-start">
                 <th scope="col" className="px-4 py-3 text-start font-medium">
                   {t("colCourse")}
                 </th>
@@ -111,7 +108,11 @@ export default async function AdminCoursesPage({ params, searchParams }: AdminCo
             </thead>
             <tbody>
               {listing.items.map((course) => (
-                <tr key={course.id} className="border-b last:border-0" data-testid="admin-course-row">
+                <tr
+                  key={course.id}
+                  className="border-b last:border-0"
+                  data-testid="admin-course-row"
+                >
                   <td className="px-4 py-3">
                     <div className="flex min-w-0 flex-col">
                       <Link
@@ -121,9 +122,7 @@ export default async function AdminCoursesPage({ params, searchParams }: AdminCo
                       >
                         {course.title}
                       </Link>
-                      <span className="text-muted-foreground truncate text-xs">
-                        /{course.slug}
-                      </span>
+                      <span className="text-muted-foreground truncate text-xs">/{course.slug}</span>
                     </div>
                   </td>
                   <td className="px-4 py-3">
