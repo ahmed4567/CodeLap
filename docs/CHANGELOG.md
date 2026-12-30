@@ -3,6 +3,32 @@
 Notable changes to CodeLap, newest first. Task-level detail and per-PR
 histories live in `docs/TASK_TRACKER.md`.
 
+## 2026-12-30 — E2E critical flows + CI pipeline definition (P7-01)
+
+- **`tests/e2e/p7-01-critical-flows.spec.ts`** — 4 self-contained
+  Playwright specs covering the whole critical path in a real browser
+  against the production build and the live database: register (auto
+  sign-in, wrong-password rejection, Arabic RTL), enroll (guest CTA →
+  learner enrolls in the free course, Arabic RTL pages), the full
+  learner journey (note + bookmark → all 12 lessons completed → the
+  randomized final quiz answered by prompt → 100% → course completion →
+  certificate verified publicly at `/verify/<code>` + PDF download), and
+  the offline-payment loop (decision D-01: an admin records the
+  collected USD 49.00 payment granting the premium course to the
+  learner, who immediately gains access).
+- Every test registers its own fresh `e2e-<timestamp>@codelap.local`
+  learner, so the suite is rerunnable against a persistent database
+  and isolated by construction.
+- **`docs/ci.workflow.yml`** — the GitHub Actions pipeline definition
+  (the repository's ci.yml had been empty; the automation cannot write
+  under `.github/workflows/`): a quality job (typecheck, lint, 244 unit
+  tests) and an E2E job with a postgres service (migrate → seed →
+  build → Playwright, artifacts uploaded on failure). Activating CI is
+  a one-time copy of this file to `.github/workflows/ci.yml` — see the
+  header comment.
+- Verified: 16/16 E2E specs green on a freshly seeded database,
+  typecheck/lint/unit tests all clean, production build green.
+
 ## 2026-12-29 — Financial report export (P6-04); Phase 6 complete
 
 - **`GET /api/admin/payments/export`** — the offline payments ledger
