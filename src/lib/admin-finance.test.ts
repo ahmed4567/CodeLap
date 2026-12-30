@@ -5,10 +5,7 @@ import {
   PAYMENTS_CSV_HEADERS,
   type FinancePaymentRow,
 } from "@/lib/admin-finance-csv";
-import {
-  endOfUtcDay,
-  parseAdminPaymentsExportQuery,
-} from "@/lib/validations/admin-finance";
+import { endOfUtcDay, parseAdminPaymentsExportQuery } from "@/lib/validations/admin-finance";
 
 function paymentRow(overrides: Partial<FinancePaymentRow> = {}): FinancePaymentRow {
   return {
@@ -139,6 +136,65 @@ describe("buildPaymentsCsv", () => {
     expect(rows).toHaveLength(3);
     expect(rows[1]).toContain('"line one\r\nline two"');
     expect(countFieldsAware(rows[1]!)).toBe(PAYMENTS_CSV_HEADERS.length);
+  });
+
+  describe("formula-injection neutralization (P7-02)", () => {
+    const FORMULA_FIELDS: Array<{
+      key: keyof FinancePaymentRow;
+      label: string;
+    }> = [
+      { key: "learnerName", label: "learner name" },
+      { key: "learnerEmail", label: "learner email" },
+      { key: "courseTitle", label: "course title" },
+      { key: "reference", label: "reference" },
+      { key: "note", label: "note" },
+      { key: "recordedByName", label: "recording admin" },
+    ];
+    const TRIGGERS = ["=cmd|'/C calc'!A0", "+SUM(A1:A2)", "-2+3", "@SUM(A1)", "\tTABS"];
+
+    for (const { key, label } of FORMULA_FIELDS) {
+      for (const payload of TRIGGERS) {
+        it(`prefixes ${label} starting with ${JSON.stringify(payload[0])} with a single quote`, () => {
+          const csv = buildPaymentsCsv([
+            paymentRow({ [key]: payload } as Partial<FinancePaymentRow>),
+          ]);
+          const row = csv.split("\r\n")[1]!;
+          expect(row).toContain(`'${payload}`);
+          expect(row).not.toMatch(/^[^,]*[=+@]/); // no field starts a formula
+        });
+      }
+    }
+
+    it("does not touch benign values that begin with letters or digits", () => {
+      const csv = buildPaymentsCsv([
+        paymentRow({
+          learnerName: "Ahmed Hassan",
+          courseTitle: "2D Animation Basics",
+          note: "paid by bank transfer on Monday",
+        }),
+      ]);
+      const row = csv.split("\r\n")[1]!;
+      expect(row).toContain("Ahmed Hassan");
+      expect(row).toContain("2D Animation Basics");
+      expect(row).not.toContain("'");
+    });
+
+    it("leaves machine-generated columns exactly as they were", () => {
+      const csv = buildPaymentsCsv([paymentRow()]);
+      const fields = csv.split("\r\n")[1]!.split(",");
+      expect(fields[0]).toBe("pay-1");
+      expect(fields[2]).toBe("2026-12-18");
+      expect(fields[8]).toBe("49.00");
+      expect(fields[10]).toBe("BANK_TRANSFER");
+    });
+
+    it("neutralized fields still quote correctly when they also contain commas", () => {
+      const csv = buildPaymentsCsv([paymentRow({ courseTitle: "=cmd|',/C calc'!A0" })]);
+      const row = csv.split("\r\n")[1]!;
+      // The field is quoted (comma inside) AND quote-prefixed.
+      expect(row).toContain("'=cmd|',/C calc'!A0");
+      expect(countFieldsAware(row)).toBe(PAYMENTS_CSV_HEADERS.length);
+    });
   });
 });
 
