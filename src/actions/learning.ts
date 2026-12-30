@@ -12,12 +12,12 @@ export type MarkCompleteResult =
   | { ok: true; courseCompleted: boolean; certificateVerificationId: string | null }
   | {
       ok: false;
-      error: "unauthenticated" | "not_enrolled" | "not_found" | "quiz_lesson";
+      error: "unauthenticated" | "not_enrolled" | "not_found" | "quiz_lesson" | "rate_limited";
     };
 
 export type ProgressResult =
   | { ok: true }
-  | { ok: false; error: "unauthenticated" | "not_enrolled" | "not_found" | "invalid" };
+  | { ok: false; error: "unauthenticated" | "not_enrolled" | "not_found" | "invalid" | "rate_limited" };
 
 async function clientIdentifier(): Promise<string> {
   const headerList = await headers();
@@ -67,7 +67,7 @@ export async function markLessonCompleteAction(lessonId: unknown): Promise<MarkC
   }
 
   const limit = await checkRateLimit("progress", `user:${user.id}:${await clientIdentifier()}`);
-  if (!limit.success) return { ok: false, error: "not_found" }; // silent for progress pings
+  if (!limit.success) return { ok: false, error: "rate_limited" };
 
   const { lesson, enrollment } = await enrollmentForLesson(user.id, lessonId);
   if (!lesson) return { ok: false, error: "not_found" };
@@ -111,6 +111,9 @@ export async function saveVideoPositionAction(
     return { ok: false, error: "unauthenticated" };
   }
 
+  const limit = await checkRateLimit("progress", `user:${user.id}:${await clientIdentifier()}`);
+  if (!limit.success) return { ok: false, error: "rate_limited" };
+
   const { lesson, enrollment } = await enrollmentForLesson(user.id, lessonId);
   if (!lesson) return { ok: false, error: "not_found" };
   if (!enrollment) return { ok: false, error: "not_enrolled" };
@@ -126,7 +129,7 @@ export async function saveVideoPositionAction(
 
 export type BookmarkResult =
   | { ok: true; bookmarked: boolean }
-  | { ok: false; error: "unauthenticated" | "not_enrolled" | "not_found" };
+  | { ok: false; error: "unauthenticated" | "not_enrolled" | "not_found" | "rate_limited" };
 
 /** Toggles a per-lesson bookmark (P3-04). */
 export async function toggleBookmarkAction(lessonId: unknown): Promise<BookmarkResult> {
@@ -138,6 +141,9 @@ export async function toggleBookmarkAction(lessonId: unknown): Promise<BookmarkR
   if (!user || user.status !== "ACTIVE") {
     return { ok: false, error: "unauthenticated" };
   }
+
+  const limit = await checkRateLimit("progress", `user:${user.id}:${await clientIdentifier()}`);
+  if (!limit.success) return { ok: false, error: "rate_limited" };
 
   const { lesson, enrollment } = await enrollmentForLesson(user.id, lessonId);
   if (!lesson) return { ok: false, error: "not_found" };
@@ -159,7 +165,11 @@ export async function toggleBookmarkAction(lessonId: unknown): Promise<BookmarkR
 
 export type NoteResult =
   | { ok: true }
-  | { ok: false; error: "unauthenticated" | "not_enrolled" | "not_found" | "invalid" | "too_long" };
+  | {
+      ok: false;
+      error:
+        "unauthenticated" | "not_enrolled" | "not_found" | "invalid" | "too_long" | "rate_limited";
+    };
 
 /** Adds a personal note for a lesson (P3-04). */
 export async function addNoteAction(lessonId: unknown, body: unknown): Promise<NoteResult> {
@@ -173,6 +183,9 @@ export async function addNoteAction(lessonId: unknown, body: unknown): Promise<N
   if (!user || user.status !== "ACTIVE") {
     return { ok: false, error: "unauthenticated" };
   }
+
+  const limit = await checkRateLimit("progress", `user:${user.id}:${await clientIdentifier()}`);
+  if (!limit.success) return { ok: false, error: "rate_limited" };
 
   const { lesson, enrollment } = await enrollmentForLesson(user.id, lessonId);
   if (!lesson) return { ok: false, error: "not_found" };
@@ -195,6 +208,9 @@ export async function deleteNoteAction(noteId: unknown): Promise<NoteResult> {
     return { ok: false, error: "unauthenticated" };
   }
 
+  const limit = await checkRateLimit("progress", `user:${user.id}:${await clientIdentifier()}`);
+  if (!limit.success) return { ok: false, error: "rate_limited" };
+
   // Ownership check: only the author's own note may be deleted.
   const note = await db.learningNote.findUnique({
     where: { id: noteId },
@@ -208,7 +224,7 @@ export async function deleteNoteAction(noteId: unknown): Promise<NoteResult> {
 
 export type WishlistResult =
   | { ok: true; saved: boolean }
-  | { ok: false; error: "unauthenticated" | "not_found" | "already_enrolled" };
+  | { ok: false; error: "unauthenticated" | "not_found" | "already_enrolled" | "rate_limited" };
 
 /** Toggles a course in the user's wishlist (P3-05). */
 export async function toggleWishlistAction(courseId: unknown): Promise<WishlistResult> {
@@ -220,6 +236,9 @@ export async function toggleWishlistAction(courseId: unknown): Promise<WishlistR
   if (!user || user.status !== "ACTIVE") {
     return { ok: false, error: "unauthenticated" };
   }
+
+  const limit = await checkRateLimit("progress", `user:${user.id}:${await clientIdentifier()}`);
+  if (!limit.success) return { ok: false, error: "rate_limited" };
 
   const course = await db.course.findUnique({
     where: { id: courseId },
