@@ -12,7 +12,7 @@ import { listAdminReviews } from "@/lib/reviews";
 import { parseAdminReviewsQuery } from "@/lib/validations/reviews";
 
 export const metadata: Metadata = {
-  title: "Reviews — Admin — CodeLap",
+  title: "Reviews — Admin",
 };
 
 interface AdminReviewsPageProps {
@@ -29,10 +29,7 @@ interface AdminReviewsPageProps {
  * layout guards ADMIN on every request; the page re-checks as defense in
  * depth.
  */
-export default async function AdminReviewsPage({
-  params,
-  searchParams,
-}: AdminReviewsPageProps) {
+export default async function AdminReviewsPage({ params, searchParams }: AdminReviewsPageProps) {
   const { locale } = await params;
   setRequestLocale(locale);
   await requireRoleOrRedirect("ADMIN");
@@ -119,9 +116,7 @@ export default async function AdminReviewsPage({
                   </td>
                   <td className="max-w-80 px-4 py-3">
                     <span className="text-muted-foreground block text-xs" title={item.comment}>
-                      {item.comment.length > 160
-                        ? `${item.comment.slice(0, 160)}…`
-                        : item.comment}
+                      {item.comment.length > 160 ? `${item.comment.slice(0, 160)}…` : item.comment}
                     </span>
                     <span className="text-muted-foreground/70 block text-xs">
                       {t("helpfulVotes", { count: item.helpfulCount })}
