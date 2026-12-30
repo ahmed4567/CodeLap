@@ -149,3 +149,4 @@ export default function HomePage({ params }: { params: Promise<{ locale: string 
       </div>
     </main>
   );
+}
