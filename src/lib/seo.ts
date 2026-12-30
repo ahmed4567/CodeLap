@@ -137,10 +137,7 @@ function languagesFor(appUrl: string, path: string): Record<string, string> {
   };
 }
 
-export function buildSitemap(
-  appUrl: string,
-  courses: SitemapCourseRef[],
-): MetadataRoute.Sitemap {
+export function buildSitemap(appUrl: string, courses: SitemapCourseRef[]): MetadataRoute.Sitemap {
   const entries: MetadataRoute.Sitemap = [];
 
   for (const locale of LOCALES) {
