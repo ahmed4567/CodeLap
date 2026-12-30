@@ -18,7 +18,7 @@ export async function generateMetadata({
 }: Pick<PlayerPageProps, "params">): Promise<Metadata> {
   const { locale, slug } = await params;
   const t = await getTranslations({ locale, namespace: "Student" });
-  return { title: `${t("playerTitle")} — ${slug} — CodeLap` };
+  return { title: `${t("playerTitle")} — ${slug}` };
 }
 
 /**

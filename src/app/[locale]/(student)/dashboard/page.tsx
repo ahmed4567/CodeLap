@@ -6,23 +6,16 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { getSessionUser } from "@/lib/guards";
 import { listUserCertificates } from "@/lib/certificates";
-import {
-  getContinueLearning,
-  getDashboardStats,
-} from "@/lib/learning";
+import { getContinueLearning, getDashboardStats } from "@/lib/learning";
 import { Link } from "@/i18n/navigation";
 import { ContinueLearningList } from "@/components/student/continue-learning";
 
 export const metadata: Metadata = {
-  title: "Dashboard — CodeLap",
+  title: "Dashboard",
 };
 
 /** Student dashboard (P3-01): stats cards + continue learning + certificates (P4-04). */
-export default async function DashboardPage({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
+export default async function DashboardPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "Student" });
@@ -114,10 +107,7 @@ export default async function DashboardPage({
           <h2 id="continue-heading" className="text-lg font-semibold">
             {t("continueHeading")}
           </h2>
-          <Link
-            href="/dashboard/courses"
-            className="text-sm underline-offset-4 hover:underline"
-          >
+          <Link href="/dashboard/courses" className="text-sm underline-offset-4 hover:underline">
             {t("allCoursesLink")}
           </Link>
         </div>
@@ -138,9 +128,7 @@ export default async function DashboardPage({
                     <div className="flex items-start gap-3">
                       <Award aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold">
-                          {certificate.courseTitle}
-                        </p>
+                        <p className="truncate text-sm font-semibold">{certificate.courseTitle}</p>
                         <p className="text-muted-foreground text-xs">
                           {t("issuedOn", {
                             date: new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : locale, {
