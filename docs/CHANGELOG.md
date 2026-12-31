@@ -3,6 +3,33 @@
 Notable changes to CodeLap, newest first. Task-level detail and per-PR
 histories live in `docs/TASK_TRACKER.md`.
 
+## 2026-12-31 — PR #28 merged; first production smoke run (P7-04)
+
+- **PR #28 merged into `main`** (merge commit `cecad479`): the P7-04
+  deployment tooling is live on main — `GET /api/health`,
+  `npm run smoke:prod`, the portable backup/restore scripts, and the
+  `docs/DEPLOYMENT.md` runbook. Verified before merge on the branch tree:
+  `tsc --noEmit` clean, 300/300 unit tests.
+- **First production smoke run — https://codelap-chi.vercel.app → 7/14.**
+  The deployment is up and serving traffic: localized heroes (en/ar),
+  login noindex, robots.txt, the SVG hero illustrations, and the guest
+  guards on `/en/admin` + `/en/dashboard` all pass. The seven failures
+  share one root: the runtime database wiring on the Vercel project is
+  missing — `/api/health` 404'd (the deployed build predated the merge;
+  Vercel rebuilds main on the merge) and every DB-backed route (catalog,
+  pricing, sitemap, verify, certificate PDF) returns 500.
+- **Remaining for P7-04 completion — the owner's one-time console steps**
+  (runbook §2–3/§10): set `DATABASE_URL`, `DIRECT_URL`, `AUTH_SECRET`,
+  and `NEXT_PUBLIC_APP_URL=https://codelap-chi.vercel.app` in the Vercel
+  project (Production + Preview scopes); run `npx prisma migrate deploy`
+  and `npm run db:seed` against the production database from a local
+  machine with a strong `ADMIN_PASSWORD`; redeploy main; then
+  `npm run smoke:prod -- https://codelap-chi.vercel.app` until 14/14 —
+  that live run is the acceptance criterion. If the env vars are set and
+  DB routes still 500: check that the Supabase project is not paused
+  (the free tier pauses after inactivity) and that the pooler connection
+  string carries `?pgbouncer=true&connection_limit=1`.
+
 ## 2026-12-30 — Production deployment tooling (P7-04)
 
 - **Runbook** (`docs/DEPLOYMENT.md`): end-to-end production deployment —
