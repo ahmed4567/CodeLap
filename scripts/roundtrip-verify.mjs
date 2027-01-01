@@ -1,10 +1,3 @@
-import { execFileSync } from "node:child_process";
-import fs from "node:fs";
-import path from "node:path";
-import pg from "pg";
-
-import { pgConnectionOptions } from "./pg-connection.mjs";
-
 // roundtrip-verify.mjs — P7-04 verification probe (P7-02 probe precedent):
 // proves the logical backup script round-trips. Creates a backup of database
 // A via the real CLI, applies prisma/migrations per-statement to a fresh
@@ -19,6 +12,12 @@ import { pgConnectionOptions } from "./pg-connection.mjs";
 // Usage (with database B already listening and empty):
 //   node scripts/roundtrip-verify.mjs
 //   A_URL=… B_URL=… node scripts/roundtrip-verify.mjs
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import pg from "pg";
+
+import { pgConnectionOptions } from "./pg-connection.mjs";
 
 const A_URL = process.env.A_URL ?? "postgresql://postgres:postgres@127.0.0.1:5433/postgres";
 const B_URL = process.env.B_URL ?? "postgresql://postgres:postgres@127.0.0.1:5434/postgres";
