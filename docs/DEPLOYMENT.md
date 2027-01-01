@@ -49,10 +49,19 @@ incomplete, not that the app is broken.
    Save the database password somewhere safe — it is needed for the connection strings.
 2. From the project **Connect** dialog copy the two connection strings:
    - **Transaction pooler** (port `6543`) → `DATABASE_URL`
-     (append `?pgbouncer=true&connection_limit=1`; the transaction pooler does not
-     support prepared statements, and the app follows the Prisma+Supabase guidance).
+     (append `?pgbouncer=true&connection_limit=1&sslmode=require`; the transaction pooler
+     does not support prepared statements, and the app follows the Prisma+Supabase
+     guidance).
    - **Direct connection** (port `5432`) → `DIRECT_URL` (used by migrations, backups,
-     and restores).
+     and restores), with `?sslmode=require` appended.
+
+   `sslmode=require` is mandatory on both strings. Supabase enforces TLS on every
+   client connection, and the `pg` driver only enables it when the connection string
+   (or an explicit `ssl` option) asks for it. Without it the pooler rejects the
+   connection with `(ESSLREQUIRED) SSL connection is required` — which surfaces as
+   `XX000` inside Prisma errors and 500s on every DB-backed route. `pg` ≥ 8.11 parses
+   `sslmode=` from the connection string (this app pins `pg` 8.23.1), so the string
+   covers the app runtime, the seed, and the backup/restore scripts at once.
 3. On your machine, put the values into the repo `.env` (gitignored):
 
    ```bash
@@ -95,10 +104,10 @@ Set these in **Project Settings → Environment Variables** with the **Productio
 Preview** scopes each (Preview deployments only read Preview-scoped variables, so
 without the Preview scope every PR preview will show the env-error pages):
 
-| Variable                                                                 | Value                                                                   | Where it comes from                   |
-| ------------------------------------------------------------------------ | ----------------------------------------------------------------------- | ------------------------------------- |
-| `DATABASE_URL`                                                           | `postgresql://…pooler…:6543/postgres?pgbouncer=true&connection_limit=1` | Supabase Connect dialog (§2.2)        |
-| `DIRECT_URL`                                                             | `postgresql://…:5432/postgres`                                          | Supabase Connect dialog (§2.2)        |
+| Variable                                                                 | Value                                                                    | Where it comes from                   |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------ | ------------------------------------- |
+| `DATABASE_URL`                                                           | `postgresql://…pooler…:6543/postgres?pgbouncer=true&connection_limit=1&sslmode=require` | Supabase Connect dialog (§2.2)        |
+| `DIRECT_URL`                                                             | `postgresql://…:5432/postgres?sslmode=require`                            | Supabase Connect dialog (§2.2)        |
 | `AUTH_SECRET`                                                            | ≥ 16 random chars, e.g. `openssl rand -base64 32`                       | generated locally (§2.3)              |
 | `NEXT_PUBLIC_APP_URL`                                                    | the final production URL, e.g. `https://your-domain.com`                | your domain / the Vercel-assigned URL |
 | `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`                    | see §4                                                                  | Upstash console                       |
@@ -121,8 +130,8 @@ Notes:
 
 1. Create a Redis database in Upstash (same region as the Supabase project) — the free
    tier is sufficient for MVP traffic.
-2. Copy the **REST URL** (`https://…upstash.io`) and the **read/write token** from the
-   database page into the Vercel env vars (`UPSTASH_REDIS_REST_URL`,
+2. Copy the **REST URL** (`https://…upstash.io`) and the **read/write token** from
+   the database page into the Vercel env vars (`UPSTASH_REDIS_REST_URL`,
    `UPSTASH_REDIS_REST_TOKEN`) and redeploy.
 
 The app already calls the limiter on every mutating action (login per-email/per-IP,
@@ -187,7 +196,7 @@ Two independent layers — keep both.
 ### Layer 1 — Supabase platform backups
 
 | Plan              | What you get                                                                                                                                              |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Free              | No scheduled backups — you must run Layer 2 yourself                                                                                                      |
 | Pro ($25/mo)      | Daily backups kept for 7 days, downloadable from the dashboard                                                                                            |
 | Pro + PITR add-on | Restore to any point in time; RPO ≈ 2 minutes (WAL archiving). ~$100/mo (7-day), ~$200 (14-day), ~$400 (28-day). Enabling PITR replaces the daily backups |
@@ -264,6 +273,11 @@ Two independent rollback axes; combine them deliberately:
 - Suspended users are blocked at sign-in and on every request (live DB re-validation);
   admin-driven suspension from `/en/admin/users` is the incident-response lever.
 - The health endpoint is intentionally public and unthrottled — it returns no user data.
+- `sslmode=require` encrypts all database traffic and is the minimum for Supabase;
+  never use `sslmode=disable`. If you later want certificate verification (MITM
+  protection), the upgrade path is `sslmode=verify-full` — test it against the live
+  pooler before committing to it, and remember the `ssl` option passed in code is
+  ignored whenever the connection string carries an `sslmode`.
 
 ## 10. One-time owner checklist
 
@@ -303,3 +317,9 @@ Verified in the development sandbox (this repo, embedded PostgreSQL):
 Cannot be verified from the development environment (owner actions): Supabase/Vercel
 console flows, custom domains, Upstash/SMTP provisioning, and the production smoke run
 against the live URL — hence §10.
+
+**Post-production addendum (2027-01-01):** the sandbox could never catch the TLS issue —
+embedded PostgreSQL speaks cleartext on localhost, while Supabase enforces TLS on
+every client connection. First production smoke run at `codelap-chi.vercel.app`:
+7/14, with every DB-backed route failing on `(ESSLREQUIRED) SSL connection is
+required` — fixed by appending `sslmode=require` to both connection strings (§2.2, §3).
