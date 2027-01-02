@@ -59,9 +59,25 @@ incomplete, not that the app is broken.
    client connection, and the `pg` driver only enables it when the connection string
    (or an explicit `ssl` option) asks for it. Without it the pooler rejects the
    connection with `(ESSLREQUIRED) SSL connection is required` — which surfaces as
-   `XX000` inside Prisma errors and 500s on every DB-backed route. `pg` ≥ 8.11 parses
-   `sslmode=` from the connection string (this app pins `pg` 8.23.1), so the string
-   covers the app runtime, the seed, and the backup/restore scripts at once.
+   `XX000` inside Prisma errors and 500s on every DB-backed route.
+
+   There is a second trap, though: a `sslmode=` that reaches node-pg's
+   connection-string parser makes the driver derive its own TLS configuration —
+   **certificate verification against Node's bundled CA store** — and it overrides
+   any `ssl` option passed alongside. Against Supabase that verification fails with
+   `SELF_SIGNED_CERT_IN_CHAIN` (the chain is rooted outside Node's trust store), so
+   the string alone cannot express "encrypt, don't verify" for node-pg. The repo
+   therefore normalizes in code: every node-pg consumer (the app runtime via
+   `src/lib/db.ts`, the seed via `prisma/seed.ts`, and the `scripts/` tooling) passes
+   its URL through `pgConnectionOptions` (`src/lib/pg-connection.ts`, with a
+   plain-JS twin `scripts/pg-connection.mjs`): TLS parameters are stripped from the
+   string and TLS is applied as an explicit `ssl: { rejectUnauthorized: false }`
+   option — libpq's `sslmode=require` semantics and the documented Supabase
+   baseline. URLs without `sslmode` (local embedded PostgreSQL) keep their
+   cleartext behavior. Keep `sslmode=require` on both production strings anyway:
+   `prisma migrate`'s engine, `psql`, and any other libpq client enable TLS from
+   it directly.
+
 3. On your machine, put the values into the repo `.env` (gitignored):
 
    ```bash
@@ -104,15 +120,15 @@ Set these in **Project Settings → Environment Variables** with the **Productio
 Preview** scopes each (Preview deployments only read Preview-scoped variables, so
 without the Preview scope every PR preview will show the env-error pages):
 
-| Variable                                                                 | Value                                                                    | Where it comes from                   |
-| ------------------------------------------------------------------------ | ------------------------------------------------------------------------ | ------------------------------------- |
+| Variable                                                                 | Value                                                                                   | Where it comes from                   |
+| ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- | ------------------------------------- |
 | `DATABASE_URL`                                                           | `postgresql://…pooler…:6543/postgres?pgbouncer=true&connection_limit=1&sslmode=require` | Supabase Connect dialog (§2.2)        |
-| `DIRECT_URL`                                                             | `postgresql://…:5432/postgres?sslmode=require`                            | Supabase Connect dialog (§2.2)        |
-| `AUTH_SECRET`                                                            | ≥ 16 random chars, e.g. `openssl rand -base64 32`                       | generated locally (§2.3)              |
-| `NEXT_PUBLIC_APP_URL`                                                    | the final production URL, e.g. `https://your-domain.com`                | your domain / the Vercel-assigned URL |
-| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`                    | see §4                                                                  | Upstash console                       |
-| `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASSWORD` / `EMAIL_FROM` | see §5                                                                  | your SMTP provider                    |
-| `LOG_LEVEL`                                                              | `info` (default) or `warn`                                              | optional                              |
+| `DIRECT_URL`                                                             | `postgresql://…:5432/postgres?sslmode=require`                                          | Supabase Connect dialog (§2.2)        |
+| `AUTH_SECRET`                                                            | ≥ 16 random chars, e.g. `openssl rand -base64 32`                                       | generated locally (§2.3)              |
+| `NEXT_PUBLIC_APP_URL`                                                    | the final production URL, e.g. `https://your-domain.com`                                | your domain / the Vercel-assigned URL |
+| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`                    | see §4                                                                                  | Upstash console                       |
+| `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASSWORD` / `EMAIL_FROM` | see §5                                                                                  | your SMTP provider                    |
+| `LOG_LEVEL`                                                              | `info` (default) or `warn`                                                              | optional                              |
 
 Notes:
 
@@ -196,7 +212,7 @@ Two independent layers — keep both.
 ### Layer 1 — Supabase platform backups
 
 | Plan              | What you get                                                                                                                                              |
-| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Free              | No scheduled backups — you must run Layer 2 yourself                                                                                                      |
 | Pro ($25/mo)      | Daily backups kept for 7 days, downloadable from the dashboard                                                                                            |
 | Pro + PITR add-on | Restore to any point in time; RPO ≈ 2 minutes (WAL archiving). ~$100/mo (7-day), ~$200 (14-day), ~$400 (28-day). Enabling PITR replaces the daily backups |
@@ -273,11 +289,19 @@ Two independent rollback axes; combine them deliberately:
 - Suspended users are blocked at sign-in and on every request (live DB re-validation);
   admin-driven suspension from `/en/admin/users` is the incident-response lever.
 - The health endpoint is intentionally public and unthrottled — it returns no user data.
-- `sslmode=require` encrypts all database traffic and is the minimum for Supabase;
-  never use `sslmode=disable`. If you later want certificate verification (MITM
-  protection), the upgrade path is `sslmode=verify-full` — test it against the live
-  pooler before committing to it, and remember the `ssl` option passed in code is
-  ignored whenever the connection string carries an `sslmode`.
+- Database TLS is always on in production: `sslmode=require` on both strings (§2.2),
+  with the node-pg consumers enforcing it in code. Verification is off by default:
+  `rejectUnauthorized: false` is libpq's `sslmode=require` semantics — encrypted,
+  not verified — and the documented Supabase baseline; it is not "SSL disabled".
+  The verification upgrade path (the `sslmode=verify-full` equivalent): download the
+  Supabase CA (Settings → Database → SSL configuration) and return
+  `ssl: { ca, rejectUnauthorized: true }` from `pgConnectionOptions` — that helper
+  is the single place to change for every consumer. Two footguns to remember:
+  node-pg turns a string-level `sslmode` into verification and it overrides any
+  programmatic `ssl` option, and a local antivirus or corporate proxy re-signing
+  TLS (also `SELF_SIGNED_CERT_IN_CHAIN`, but the issuer name on the failing
+  handshake betrays it) is fixed with `NODE_EXTRA_CA_CERTS`, not by touching the
+  app.
 
 ## 10. One-time owner checklist
 
@@ -323,3 +347,12 @@ embedded PostgreSQL speaks cleartext on localhost, while Supabase enforces TLS o
 every client connection. First production smoke run at `codelap-chi.vercel.app`:
 7/14, with every DB-backed route failing on `(ESSLREQUIRED) SSL connection is
 required` — fixed by appending `sslmode=require` to both connection strings (§2.2, §3).
+That fixed the cleartext rejection but exposed the second half of the trap: node-pg
+derived *verifying* TLS from the string-level `sslmode`, and the pooler's chain failed
+Node's CA check (`SELF_SIGNED_CERT_IN_CHAIN`). Final architecture (PR #30):
+`sslmode=require` stays on the strings — `prisma migrate`'s engine and libpq clients
+read it directly — while every node-pg consumer normalizes through
+`pgConnectionOptions`: the parameter is stripped and TLS is applied as an explicit
+`ssl: { rejectUnauthorized: false }` (encrypted, not verified — libpq `require`
+semantics). The contract is pinned by `src/lib/pg-connection.test.ts`; local
+development (no `sslmode` in the URL) is unaffected.

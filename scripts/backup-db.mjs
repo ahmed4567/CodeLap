@@ -28,7 +28,10 @@
 //
 // Connection: DIRECT_URL (preferred), falling back to DATABASE_URL — never
 // the pooled 6543 Supabase string for restores. The local .env is loaded
-// when present (real env vars always win).
+// when present (real env vars always win). TLS is normalized through
+// pg-connection.mjs (see src/lib/pg-connection.ts for the full story):
+// `sslmode` is stripped and applied as an explicit ssl option so Supabase's
+// TLS requirement and node-pg's verifying sslmode handling both work out.
 //
 // Exit codes: 0 success · 1 operational failure · 2 usage error.
 
@@ -38,6 +41,8 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 
 import pg from "pg";
+
+import { pgConnectionOptions } from "./pg-connection.mjs";
 
 const FORMAT_ID = "codelap-logical-backup/1";
 const EXCLUDED_TABLES = new Set(["_prisma_migrations"]);
@@ -117,7 +122,10 @@ function connectionString() {
 }
 
 async function connect(url) {
-  const client = new pg.Client({ connectionString: url, connectionTimeoutMillis: 10_000 });
+  const client = new pg.Client({
+    ...pgConnectionOptions(url),
+    connectionTimeoutMillis: 10_000,
+  });
   await client.connect();
   return client;
 }

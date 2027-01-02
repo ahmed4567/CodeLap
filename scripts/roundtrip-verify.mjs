@@ -17,6 +17,8 @@ import fs from "node:fs";
 import path from "node:path";
 import pg from "pg";
 
+import { pgConnectionOptions } from "./pg-connection.mjs";
+
 const A_URL = process.env.A_URL ?? "postgresql://postgres:postgres@127.0.0.1:5433/postgres";
 const B_URL = process.env.B_URL ?? "postgresql://postgres:postgres@127.0.0.1:5434/postgres";
 const CLI = path.resolve("scripts/backup-db.mjs");
@@ -29,7 +31,10 @@ function runCli(args, url) {
 }
 
 async function connect(url) {
-  const client = new pg.Client({ connectionString: url, connectionTimeoutMillis: 5000 });
+  const client = new pg.Client({
+    ...pgConnectionOptions(url),
+    connectionTimeoutMillis: 5000,
+  });
   await client.connect();
   return client;
 }
@@ -136,7 +141,7 @@ const file = backupOut.match(/Backup written: (\S+\.json)/)?.[1];
 if (!file) throw new Error("could not parse backup file name from CLI output");
 console.log(`backup created: ${file} (${(fs.statSync(file).size / 1024).toFixed(1)} KiB)`);
 
-// 3. restore into B via the CLI (target is empty → no --truncate needed)
+// 3. restore into B via the real CLI (target is empty → no --truncate needed)
 const restoreOut = runCli(["--restore", file], B_URL);
 const restoredRows = Number(restoreOut.match(/Restore complete: (\d+) rows/)?.[1] ?? 0);
 console.log(`restore CLI reports ${restoredRows} rows restored`);
